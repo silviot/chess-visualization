@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import { createI18n, detectLocale, resolveLocale, locales, raw, translatePage } from '../viewer/i18n.js'
 import english from '../viewer/locales/en.js'
-import italian from '../viewer/locales/it.js'
 import { parsePgn, gamesOf } from '../viewer/pgn.js'
 import { buildRepertoire } from '../viewer/repertoire.js'
 import { formatScore, judge, MATE } from '../viewer/engine.js'
@@ -22,7 +21,10 @@ test('locale resolution handles regions, case and unsupported languages', () => 
   assert.equal(resolveLocale('EN_us'), 'en')
   assert.equal(resolveLocale('xx-XX', catalogs), 'xx')
   assert.equal(resolveLocale('it-IT'), 'it')
-  assert.equal(resolveLocale('fr-FR'), null)
+  assert.equal(resolveLocale('fr-CA'), 'fr')
+  assert.equal(resolveLocale('es-MX'), 'es')
+  assert.equal(resolveLocale('de-AT'), 'de')
+  assert.equal(resolveLocale('zz-ZZ'), null)
   assert.equal(resolveLocale(null), null)
   assert.equal(createI18n('unknown').locale, 'en')
 })
@@ -33,7 +35,7 @@ test('language priority is URL, saved preference, browser, then English', () => 
   assert.equal(detectLocale({ search: '?lang=invalid', storage, languages: ['yy'] }, catalogs), 'xx')
   assert.equal(detectLocale({ languages: ['unsupported', 'xx-XX', 'en'] }, catalogs), 'xx')
   assert.equal(detectLocale({ languages: ['it-IT'] }), 'it')
-  assert.equal(detectLocale({ languages: ['fr-FR'] }), 'en')
+  assert.equal(detectLocale({ languages: ['zz-ZZ'] }), 'en')
   assert.equal(detectLocale({ storage: { getItem() { throw new Error('Storage disabled') } }, languages: ['xx'] }, catalogs), 'xx')
   assert.equal(detectLocale(), 'en')
 })
@@ -164,22 +166,26 @@ test('API errors are translated messages and retain import recovery metadata', a
 })
 
 
-test('Italian catalog is complete and preserves all named parameters', () => {
-  assert.deepEqual(Object.keys(italian).sort(), Object.keys(english).sort())
-  const parameters = text => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map(match => match[1]))].sort()
-  for (const [key, source] of Object.entries(english)) {
-    const translated = italian[key]
-    if (typeof source === 'string') {
+for (const [locale, { messages }] of Object.entries(locales).filter(([locale]) => locale !== 'en')) {
+  test(`${locale} catalog is complete and preserves all named parameters and HTML structure`, () => {
+    assert.deepEqual(Object.keys(messages).sort(), Object.keys(english).sort())
+    const parameters = text => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map(match => match[1]))].sort()
+    const tags = text => text.match(/<[^>]*>/g) ?? []
+    const compare = (translated, source, key) => {
       assert.equal(typeof translated, 'string', key)
+      assert.ok(translated.trim().length, key)
       assert.deepEqual(parameters(translated), parameters(source), key)
-    } else {
-      for (const [form, text] of Object.entries(source)) {
-        assert.equal(typeof translated[form], 'string', `${key}.${form}`)
-        assert.deepEqual(parameters(translated[form]), parameters(text), `${key}.${form}`)
+      assert.deepEqual(tags(translated), tags(source), key)
+    }
+    for (const [key, source] of Object.entries(english)) {
+      const translated = messages[key]
+      if (typeof source === 'string') compare(translated, source, key)
+      else {
+        for (const [form, text] of Object.entries(source)) compare(translated[form], text, `${key}.${form}`)
       }
     }
-  }
-})
+  })
+}
 
 test('Italian messages, plurals, formats and explicit selection work', () => {
   const it = createI18n('it-IT')
@@ -199,3 +205,30 @@ test('Italian messages, plurals, formats and explicit selection work', () => {
   assert.equal(detectLocale({ search: '?lang=it', languages: ['en'] }), 'it')
   assert.equal(detectLocale({ search: '?lang=en', languages: ['it-IT'] }), 'en')
 })
+
+
+const newLocaleCases = [
+  { locale: 'fr', region: 'fr-CA', start: 'Position initiale', zero: '0 partie', one: '1 partie', two: '2 parties', number: '12\u202f345', month: 'décembre 2026', mate: 'Échec et mat', partial: 'Importer les 2 parties déjà lues', bestMove: 'Meilleur coup <b>&lt;img&gt;</b>' },
+  { locale: 'es', region: 'es-MX', start: 'Posición inicial', zero: '0 partidas', one: '1 partida', two: '2 partidas', number: '12.345', month: 'diciembre de 2026', mate: 'Jaque mate', partial: 'Importar las 2 partidas leídas hasta ahora', bestMove: 'Mejor jugada <b>&lt;img&gt;</b>' },
+  { locale: 'de', region: 'de-AT', start: 'Ausgangsstellung', zero: '0 Partien', one: '1 Partie', two: '2 Partien', number: '12.345', month: 'Dezember 2026', mate: 'Schachmatt', partial: 'Die bisher gelesenen 2 Partien importieren', bestMove: 'Bester Zug <b>&lt;img&gt;</b>' }
+]
+for (const expected of newLocaleCases) {
+  test(`${expected.locale} messages, regional detection, plural rules and formatting work`, () => {
+    const translated = createI18n(expected.region)
+    assert.equal(translated.locale, expected.locale)
+    assert.equal(translated.t('common.startingPosition'), expected.start)
+    assert.equal(translated.t('count.games', { count: 0 }), expected.zero)
+    assert.equal(translated.t('count.games', { count: 1 }), expected.one)
+    assert.equal(translated.t('count.games', { count: 2 }), expected.two)
+    assert.equal(translated.number(12345), expected.number)
+    assert.equal(translated.decimal(1.25, 2), '1,25')
+    assert.equal(translated.date(new Date('2026-12-01T00:00:00Z'), { month: 'long', year: 'numeric', timeZone: 'UTC' }), expected.month)
+    assert.equal(translated.t('analysis.checkmate'), expected.mate)
+    assert.equal(translated.t('import.partial', { count: 2 }), expected.partial)
+    assert.equal(translated.html('analysis.bestMove', { move: '<img>' }), expected.bestMove)
+    assert.equal(detectLocale({ languages: [expected.region, 'en'] }), expected.locale)
+    assert.equal(detectLocale({ search: `?lang=${expected.locale}`, languages: ['en'] }), expected.locale)
+    assert.equal(detectLocale({ search: '?lang=en', languages: [expected.region] }), 'en')
+    assert.equal(detectLocale({ storage: { getItem: () => expected.locale }, languages: ['en'] }), expected.locale)
+  })
+}

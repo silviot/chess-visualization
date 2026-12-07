@@ -35,7 +35,7 @@ Click **Your games** in the header to make the graph from your own games:
 | `embed` | Show only the graph, without the header and the side panel. |
 | `legend=off` | Hide the color legend. |
 | `theme=light` or `theme=dark` | Use this theme instead of the system setting. |
-| `lang=en` or `lang=it` | Select English or Italian; otherwise follow the saved choice or browser language. |
+| `lang=en`, `lang=it`, `lang=fr`, `lang=es` or `lang=de` | Select English, Italian, French, Spanish or German; otherwise follow the saved choice or browser language. |
 | `still` | Lay out the graph at once, without animation. |
 | `zoom=3` | Zoom in on the selected position. The number is relative to the whole graph. |
 | `#e4,c5,Nf3` | Select the position after these moves. |
@@ -44,7 +44,7 @@ For example `https://chess-visualization.joshuadam.com/?embed&theme=dark#e4,c5`.
 
 ## Internationalization
 
-The viewer is available in **English and Italian**. Choose a language in the header or open `/?lang=it` (master games) or `/games.html?lang=it` (your games). The browser language is detected automatically and explicit choices are remembered.
+The viewer is available in **English, Italian, French, Spanish and German**. Choose a language in the header or use `?lang=en`, `?lang=it`, `?lang=fr`, `?lang=es` or `?lang=de` on either page (for example `/?lang=fr` or `/games.html?lang=de`). The browser language is detected automatically and explicit choices are remembered.
 
 See [the internationalization guide](docs/i18n.md) for locale selection, adding languages, message conventions and tests (`npm test`). Opening names and standard chess notation remain as supplied by the source data.
 

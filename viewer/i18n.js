@@ -1,10 +1,16 @@
 import english from './locales/en.js'
 import italian from './locales/it.js'
+import french from './locales/fr.js'
+import spanish from './locales/es.js'
+import german from './locales/de.js'
 
 // Register future translations here. Missing messages fall back to English.
 export const locales = {
   en: { name: 'English', format: 'en-US', messages: english },
-  it: { name: 'Italiano', format: 'it-IT', messages: italian }
+  it: { name: 'Italiano', format: 'it-IT', messages: italian },
+  fr: { name: 'Français', format: 'fr-FR', messages: french },
+  es: { name: 'Español', format: 'es-ES', messages: spanish },
+  de: { name: 'Deutsch', format: 'de-DE', messages: german }
 }
 export const defaultLocale = 'en'
 
