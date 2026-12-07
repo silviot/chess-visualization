@@ -1,0 +1,161 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFile, readdir } from 'node:fs/promises'
+import { createI18n, detectLocale, resolveLocale, locales, raw, translatePage } from '../viewer/i18n.js'
+import english from '../viewer/locales/en.js'
+import { parsePgn, gamesOf } from '../viewer/pgn.js'
+import { buildRepertoire } from '../viewer/repertoire.js'
+import { formatScore, judge, MATE } from '../viewer/engine.js'
+import { fetchLichess, fetchChessCom, ImportError } from '../viewer/sources.js'
+
+// Synthetic messages test a second locale without shipping a translation.
+const catalogs = {
+  ...locales,
+  xx: { name: 'Test', format: 'de-DE', messages: { 'count.games': { one: 'ONE {count}', other: 'OTHER {count}' }, 'common.after': '{moves} BEFORE' } },
+  yy: { name: 'Plural test', format: 'ru-RU', messages: { 'count.games': { one: 'one {count}', few: 'few {count}', many: 'many {count}', other: 'other {count}' } } }
+}
+const en = createI18n()
+const xx = createI18n('xx', catalogs)
+
+test('locale resolution handles regions, case and unsupported languages', () => {
+  assert.equal(resolveLocale('EN_us'), 'en')
+  assert.equal(resolveLocale('xx-XX', catalogs), 'xx')
+  assert.equal(resolveLocale('it-IT'), null)
+  assert.equal(resolveLocale(null), null)
+  assert.equal(createI18n('unknown').locale, 'en')
+})
+
+test('language priority is URL, saved preference, browser, then English', () => {
+  const storage = { getItem: () => 'xx' }
+  assert.equal(detectLocale({ search: '?lang=en', storage, languages: ['yy'] }, catalogs), 'en')
+  assert.equal(detectLocale({ search: '?lang=invalid', storage, languages: ['yy'] }, catalogs), 'xx')
+  assert.equal(detectLocale({ languages: ['unsupported', 'xx-XX', 'en'] }, catalogs), 'xx')
+  assert.equal(detectLocale({ languages: ['it-IT'] }), 'en')
+  assert.equal(detectLocale({ storage: { getItem() { throw new Error('Storage disabled') } }, languages: ['xx'] }, catalogs), 'xx')
+  assert.equal(detectLocale(), 'en')
+})
+
+test('English plurals cover zero, one, many and numeric interpolation', () => {
+  assert.equal(en.t('count.games', { count: 0 }), '0 games')
+  assert.equal(en.t('count.games', { count: 1 }), '1 game')
+  assert.equal(en.t('count.games', { count: 1000 }), '1,000 games')
+  assert.equal(en.t('import.partial', { count: 1 }), 'Import the game read so far')
+  assert.equal(en.t('import.partial', { count: 2 }), 'Import the 2 games read so far')
+  assert.equal(en.t('analysis.threads', { used: 1, count: 1 }), '1 of 1 thread')
+})
+
+test('translations can reorder named parameters and use locale plural rules', () => {
+  assert.equal(xx.t('common.after', { moves: '1. e4' }), '1. e4 BEFORE')
+  assert.equal(xx.t('count.games', { count: 1000 }), 'OTHER 1.000')
+  const plural = createI18n('yy', catalogs)
+  assert.equal(plural.t('count.games', { count: 1 }), 'one 1')
+  assert.equal(plural.t('count.games', { count: 2 }), 'few 2')
+  assert.equal(plural.t('count.games', { count: 5 }), 'many 5')
+})
+
+test('missing messages fall back to English using English grammar', () => {
+  assert.equal(xx.t('common.start'), 'Start')
+  // In Russian 21 is "one", but the English fallback must still say "moves".
+  assert.equal(createI18n('yy', catalogs).t('count.moves', { count: 21 }), '21 moves')
+  assert.equal(xx.t('unknown.key'), 'unknown.key')
+  assert.equal(en.t('common.after'), 'after {moves}')
+  assert.equal(en.t('common.after', { moves: '{count}' }), 'after {count}')
+})
+
+test('number, decimal, percentage, list and date formatting follow the locale', () => {
+  assert.equal(en.number(12345), '12,345')
+  assert.equal(xx.number(12345), '12.345')
+  assert.equal(en.decimal(1.5, 2), '1.50')
+  assert.equal(xx.decimal(1.5, 2), '1,50')
+  assert.equal(en.percent(1, 3), '33%')
+  assert.equal(en.percent(0, 0), '0%')
+  assert.equal(xx.percent(1, 3), new Intl.NumberFormat('de-DE', { style: 'percent', maximumFractionDigits: 0 }).format(1 / 3))
+  assert.equal(en.list(['inaccuracies', 'mistakes', 'blunders']), 'inaccuracies, mistakes, or blunders')
+  assert.equal(en.date(new Date('2026-12-01T00:00:00Z'), { month: 'long', year: 'numeric', timeZone: 'UTC' }), 'December 2026')
+  assert.equal(xx.date(new Date('2026-12-01T00:00:00Z'), { month: 'long', year: 'numeric', timeZone: 'UTC' }), 'Dezember 2026')
+})
+
+test('rich translations escape untrusted parameters and preserve trusted links', () => {
+  assert.equal(en.html('analysis.bestMove', { move: '<img src=x onerror="bad()">' }), 'Best move <b>&lt;img src=x onerror=&quot;bad()&quot;&gt;</b>')
+  assert.equal(en.t('common.after', { moves: '<b>e4</b>' }), 'after <b>e4</b>')
+  assert.equal(en.html('about.gamesSource', { source: raw('<a href="https://example.com">Games</a>'), sourceNote: '' }), 'Games from <a href="https://example.com">Games</a>')
+  assert.equal(en.html('common.after', { moves: "<>&\"'" }), 'after &lt;&gt;&amp;&quot;&#39;')
+})
+
+test('DOM translation covers text, metadata and accessibility attributes', () => {
+  const makeElement = attributes => ({
+    attributes, dataset: { i18n: attributes['data-i18n'], i18nHtml: attributes['data-i18n-html'], i18nAttrs: attributes['data-i18n-attrs'] },
+    hasAttribute(name) { return Object.hasOwn(this.attributes, name) },
+    getAttribute(name) { return this.attributes[name] ?? null },
+    setAttribute(name, value) { this.attributes[name] = value }
+  })
+  const text = makeElement({ 'data-i18n': 'count.games', 'data-i18n-params': '{"count":1000}' })
+  const html = makeElement({ 'data-i18n-html': 'import.dropFiles' })
+  const input = makeElement({ 'data-i18n-attrs': 'placeholder:search.masterPlaceholder;aria-label:search.masterPlaceholder' })
+  const meta = makeElement({ 'data-i18n-attrs': 'content:meta.masterDescription' })
+  translatePage({ querySelectorAll: () => [text, html, input, meta] })
+  assert.equal(text.textContent, '1,000 games')
+  assert.equal(html.innerHTML, '<b>Choose PGN files</b> or drop them here')
+  assert.equal(input.attributes.placeholder, 'Search openings')
+  assert.equal(input.attributes['aria-label'], 'Search openings')
+  assert.equal(meta.attributes.content, english['meta.masterDescription'])
+})
+
+test('every statically referenced message exists in the source catalog', async () => {
+  const files = (await readdir(new URL('../viewer/', import.meta.url))).filter(name => /\.(js|html)$/.test(name))
+  let references = 0
+  for (const name of files) {
+    const source = await readFile(new URL('../viewer/' + name, import.meta.url), 'utf8')
+    for (const match of source.matchAll(/\b(?:t|html)\(['"]([^'"]+)['"]/g)) {
+      assert.ok(Object.hasOwn(english, match[1]), `${name}: missing ${match[1]}`)
+      references++
+    }
+    for (const match of source.matchAll(/data-i18n(?:-html)?="([^"]+)"/g)) assert.ok(Object.hasOwn(english, match[1]), `${name}: missing ${match[1]}`)
+    for (const match of source.matchAll(/data-i18n-attrs="([^"]+)"/g)) {
+      for (const entry of match[1].split(';')) assert.ok(Object.hasOwn(english, entry.split(':')[1]), `${name}: missing ${entry}`)
+    }
+    // Translated text must never be used as a DOM identifier or API value.
+    assert.doesNotMatch(source, /(?:\$|setupList)\(t\(/, `${name}: translated DOM identifier`)
+  }
+  assert.ok(references > 100)
+  for (const theme of ['system', 'light', 'dark']) assert.ok(english[`theme.${theme}`])
+  for (const quality of ['inaccuracy', 'mistake', 'blunder']) assert.ok(english[`quality.${quality}Plural`])
+})
+
+test('registered catalogs use valid keys, plural forms and named placeholders', () => {
+  const placeholders = value => new Set([...value.matchAll(/\{(\w+)\}/g)].map(match => match[1]))
+  for (const [locale, { messages }] of Object.entries(locales)) {
+    for (const [key, value] of Object.entries(messages)) {
+      assert.ok(Object.hasOwn(english, key), `${locale}: unknown key ${key}`)
+      const forms = typeof value === 'string' ? [value] : Object.values(value)
+      if (typeof value !== 'string') assert.equal(typeof value.other, 'string', `${key}: missing other form`)
+      const reference = typeof english[key] === 'string' ? english[key] : Object.values(english[key]).join(' ')
+      for (const text of forms) {
+        assert.equal(typeof text, 'string')
+        for (const parameter of placeholders(text)) assert.ok(placeholders(reference).has(parameter), `${locale}/${key}: unknown parameter ${parameter}`)
+        assert.doesNotMatch(text, /\$\{/, `${key}: JS interpolation in catalog`)
+      }
+    }
+  }
+})
+
+test('PGN parsing, repertoire identifiers and Stockfish judgements stay unchanged', () => {
+  const parsed = parsePgn('[White "Tester"]\n[Black "Opponent"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 1-0')
+  const { games } = gamesOf(parsed, ['Tester'], 'file')
+  const tree = buildRepertoire(games, { plies: 4, openings: {} })
+  assert.equal(tree.nodes.length, 5)
+  assert.equal(tree.root.label, 'Start')
+  assert.equal(tree.root.out[0].san, 'e4')
+  assert.equal(tree.paths.length, 1)
+  assert.equal(formatScore(125), '+1.25')
+  assert.equal(formatScore(-125), '−1.25')
+  assert.equal(formatScore(0), '0.00')
+  assert.equal(formatScore(MATE), 'Checkmate')
+  assert.equal(judge('w', 'e2e4', { cp: 10, best: 'e2e4' }, { cp: 0 }).quality, 'best')
+})
+
+test('API errors are translated messages and retain import recovery metadata', async t => {
+  t.mock.method(globalThis, 'fetch', async () => ({ status: 404, ok: false }))
+  await assert.rejects(fetchLichess('Tester', { max: 25, speeds: ['blitz'] }), error => error instanceof ImportError && error.message === 'Lichess has no player called “Tester”.' && error.file === false)
+  await assert.rejects(fetchChessCom('Tester', { max: 25, speeds: ['blitz'] }), error => error instanceof ImportError && error.message === 'Chess.com has no player called “Tester”.')
+})

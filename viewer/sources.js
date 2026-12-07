@@ -1,8 +1,9 @@
+import { t, number, date } from './i18n.js'
 // Reads games from the public APIs of Lichess and Chess.com, straight from the browser. Both send CORS headers.
 
 export const speeds = {
-  lichess: { bullet: 'Bullet', blitz: 'Blitz', rapid: 'Rapid', classical: 'Classical', daily: 'Correspondence' },
-  chesscom: { bullet: 'Bullet', blitz: 'Blitz', rapid: 'Rapid', daily: 'Daily' }
+  lichess: { bullet: t('speeds.bullet'), blitz: t('speeds.blitz'), rapid: t('speeds.rapid'), classical: t('speeds.classical'), daily: t('speeds.correspondence') },
+  chesscom: { bullet: t('speeds.bullet'), blitz: t('speeds.blitz'), rapid: t('speeds.rapid'), daily: t('speeds.daily') }
 }
 
 // An error to show in the import dialog. file is true when importing a PGN file is the way around it.
@@ -31,7 +32,7 @@ export async function fetchLichess(username, { max, speeds: chosen, signal, onPr
   url.searchParams.set('evals', 'false')
   url.searchParams.set('opening', 'false')
   const response = await request(url, { headers: { Accept: 'application/x-chess-pgn' }, signal }, 'Lichess')
-  if (response.status === 404) throw new ImportError(`Lichess has no player called “${username}”.`, { file: false })
+  if (response.status === 404) throw new ImportError(t('import.playerMissing', { site: "Lichess", username }), { file: false })
   check(response, 'Lichess')
   const reader = response.body.getReader()
   const decoder = new TextDecoder()
@@ -47,11 +48,11 @@ export async function fetchLichess(username, { max, speeds: chosen, signal, onPr
         count++
         from = at + 1
       }
-      onProgress?.(`Fetching games from Lichess… ${count} of ${max}`)
+      onProgress?.(t('import.fetching', { count: number(count), max: number(max) }))
     }
   } catch (error) {
     if (error.name === 'AbortError') throw error
-    throw new ImportError(`The connection to Lichess broke after ${count} games. Try again, or import a PGN file.`)
+    throw new ImportError(t('import.connectionBroke', { count: number(count) }))
   }
   return text + decoder.decode()
 }
@@ -61,14 +62,14 @@ export async function fetchLichess(username, { max, speeds: chosen, signal, onPr
 export async function fetchChessCom(username, { max, speeds: chosen, signal, onProgress }) {
   const name = username.trim().toLowerCase()
   const response = await chessCom(`https://api.chess.com/pub/player/${encodeURIComponent(name)}/games/archives`, { signal, onProgress })
-  if (response.status === 404) throw new ImportError(`Chess.com has no player called “${username}”.`, { file: false })
+  if (response.status === 404) throw new ImportError(t('import.playerMissing', { site: "Chess.com", username }), { file: false })
   check(response, 'Chess.com')
   const { archives = [] } = await response.json()
   const pgns = []
   for (const url of [...archives].reverse()) {
     const [year, month] = url.split('/').slice(-2)
-    const when = new Date(Date.UTC(Number(year), Number(month) - 1)).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
-    onProgress?.(`Reading ${when} from Chess.com… ${pgns.length} of ${max} games`)
+    const when = date(new Date(Date.UTC(Number(year), Number(month) - 1)), { month: 'long', year: 'numeric', timeZone: 'UTC' })
+    onProgress?.(t('import.readingMonth', { when, count: number(pgns.length), max: number(max) }))
     let games
     try {
       const archive = await chessCom(url, { signal, onProgress })
@@ -76,7 +77,7 @@ export async function fetchChessCom(username, { max, speeds: chosen, signal, onP
       games = (await archive.json()).games ?? []
     } catch (error) {
       if (error.name === 'AbortError' || !pgns.length) throw error
-      throw new ImportError(`Chess.com stopped answering at ${when}, after ${pgns.length} of ${max} games. Wait a minute and try again.`, {
+      throw new ImportError(t('import.monthFailed', { when, count: number(pgns.length), max: number(max) }), {
         partial: { text: pgns.join('\n\n'), count: pgns.length }
       })
     }
@@ -96,7 +97,7 @@ async function chessCom(url, { signal, onProgress }) {
   for (let attempt = 0; ; attempt++) {
     const response = await request(url, { signal }, 'Chess.com')
     if (response.status !== 429 || attempt === retries.length) return response
-    onProgress?.(`Chess.com asks to slow down. Trying again in ${retries[attempt]} seconds…`)
+    onProgress?.(t('import.retry', { seconds: number(retries[attempt]) }))
     await wait(retries[attempt] * 1000, signal)
   }
 }
@@ -117,12 +118,12 @@ async function request(url, init, site) {
     return await fetch(url, init)
   } catch (error) {
     if (error.name === 'AbortError') throw error
-    throw new ImportError(`Could not read your games from ${site}. Check your connection and try again, or download your games from ${site} and import the PGN file.`)
+    throw new ImportError(t('import.networkError', { site }))
   }
 }
 
 function check(response, site) {
-  if (response.status === 429) throw new ImportError(`${site} is limiting how fast games can be read. Wait a minute and try again, or download your games from ${site} and import the PGN file.`)
-  if (response.status === 403) throw new ImportError(`${site} refused the request. Download your games from ${site} and import the PGN file instead.`)
-  if (!response.ok) throw new ImportError(`${site} answered with error ${response.status}. Try again later, or import a PGN file.`)
+  if (response.status === 429) throw new ImportError(t('import.rateLimit', { site }))
+  if (response.status === 403) throw new ImportError(t('import.forbidden', { site }))
+  if (!response.ok) throw new ImportError(t('import.httpError', { site, status: response.status }))
 }

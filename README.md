@@ -35,11 +35,16 @@ Click **Your games** in the header to make the graph from your own games:
 | `embed` | Show only the graph, without the header and the side panel. |
 | `legend=off` | Hide the color legend. |
 | `theme=light` or `theme=dark` | Use this theme instead of the system setting. |
+| `lang=en` | Select a supported interface language (currently English only). |
 | `still` | Lay out the graph at once, without animation. |
 | `zoom=3` | Zoom in on the selected position. The number is relative to the whole graph. |
 | `#e4,c5,Nf3` | Select the position after these moves. |
 
 For example `https://chess-visualization.joshuadam.com/?embed&theme=dark#e4,c5`.
+
+## Internationalization
+
+The viewer uses an English message catalog and is ready for additional languages; no translations are shipped yet. See [the internationalization guide](docs/i18n.md) for locale selection, adding Italian, message conventions and tests (`npm test`).
 
 ## Make a graph from PGN files
 

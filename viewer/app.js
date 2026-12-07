@@ -1,14 +1,17 @@
+import { t, html, raw, setupI18n } from './i18n.js'
 import { Chess } from 'chess.js'
 import { createGraph } from './graph.js'
 import { createBoard } from './board.js'
 import { $, number, percent, keyOf, escape, link, label, lineText, moveRows, setupTheme, setupDialog, placeTooltip, setupSearch, onKeys } from './ui.js'
 
+setupI18n()
+
 const families = {
-  A: 'Flank openings',
-  B: 'Semi-open games',
-  C: 'Open games and French',
-  D: 'Closed games',
-  E: 'Indian defences'
+  A: t('families.A'),
+  B: t('families.B'),
+  C: t('families.C'),
+  D: t('families.D'),
+  E: t('families.E')
 }
 
 const params = new URLSearchParams(location.search)
@@ -22,7 +25,7 @@ const byKey = new Map()
 for (const node of nodes) {
   node.parent = node.parent >= 0 ? nodes[node.parent] : null
   node.family = families[node.eco[0]] ? node.eco[0] : ''
-  node.label = node.depth ? label(node.depth, node.line.at(-1)) : 'Start'
+  node.label = node.depth ? label(node.depth, node.line.at(-1)) : t('common.start')
   node.out = []
   node.in = []
   byKey.set(keyOf(node.fen), node)
@@ -42,10 +45,10 @@ const board = createBoard($('board'), { onMove: move => play(move) })
 setupTheme($('theme'), params)
 const graph = createGraph($('graph'), { nodes, edges }, { onPick: node => goTo(node.line), onHover: tooltip, still: params.has('still') })
 
-$('summary').textContent = `${number(data.meta.positions)} positions · ${number(data.meta.games)} games`
+$('summary').textContent = t('master.summary', { positions: number(data.meta.positions), games: number(data.meta.games) })
 renderAbout()
 $('legend').innerHTML = Object.entries(families)
-  .map(([letter, name]) => `<li><span class="dot" style="background: var(--eco-${letter.toLowerCase()})"></span><b>${letter}</b>${name}</li>`)
+  .map(([letter, name]) => `<li><span class="dot" style="background: var(--eco-${letter.toLowerCase()})"></span><b>${letter}</b>${escape(name)}</li>`)
   .join('')
 
 setupDialog($('about'), $('about-open'), $('about-close'))
@@ -143,32 +146,32 @@ function update(moves) {
 function render() {
   const node = state.node
   const [eco, name] = node?.opening ? [node.eco, node.opening] : state.opening ?? ['', '']
-  $('title').textContent = name || 'Starting position'
+  $('title').textContent = name || t('common.startingPosition')
   $('title').title = name
   $('eco').hidden = !eco
   $('eco').textContent = eco
   board.set(chess, chess.history({ verbose: true }).at(-1))
-  $('status').textContent = node ? '' : 'Not in the graph'
+  $('status').textContent = node ? '' : t('master.notInGraph')
   $('back').disabled = !state.moves.length
   $('forward').disabled = !node?.out.length
-  $('line').innerHTML = moveRows(state.moves, state.moves.length - 1) || '<li class="empty">Make a move on the board or click a position in the graph.</li>'
+  $('line').innerHTML = moveRows(state.moves, state.moves.length - 1) || `<li class="empty">${escape(t('common.makeMove'))}</li>`
   renderResults(node)
   renderNext(node)
   renderPrevious(node)
 }
 
 function renderResults(node) {
-  $('games').textContent = node ? `${number(node.games)} games` : ''
+  $('games').textContent = node ? t('count.games', { count: node.games }) : ''
   if (!node) {
-    $('results-body').innerHTML = '<p class="note">This position is not one of the positions in the graph.</p>'
+    $('results-body').innerHTML = `<p class="note">${escape(t('master.positionMissing'))}</p>`
     return
   }
   const total = node.white + node.draws + node.black
   $('results-body').innerHTML = `${bar(node)}
     <ul class="facts">
-      <li><i style="background: var(--result-white)"></i>White <b>${percent(node.white, total)}</b></li>
-      <li><i style="background: var(--result-draw)"></i>Draw <b>${percent(node.draws, total)}</b></li>
-      <li><i style="background: var(--result-black)"></i>Black <b>${percent(node.black, total)}</b></li>
+      <li><i style="background: var(--result-white)"></i>${escape(t('common.white'))} <b>${percent(node.white, total)}</b></li>
+      <li><i style="background: var(--result-draw)"></i>${escape(t('results.draw'))} <b>${percent(node.draws, total)}</b></li>
+      <li><i style="background: var(--result-black)"></i>${escape(t('common.black'))} <b>${percent(node.black, total)}</b></li>
     </ul>`
 }
 
@@ -179,26 +182,26 @@ function bar(node) {
 
 function renderNext(node) {
   const list = node?.out ?? []
-  $('next-caption').textContent = list.length ? `${list.length} in the graph` : ''
+  $('next-caption').textContent = list.length ? t('master.inGraph', { count: number(list.length) }) : ''
   $('next').innerHTML = list.length
     ? list.map((edge, i) => `<li data-index="${i}" title="${escape(edge.target.opening)}">
         <span class="move">${escape(label(state.moves.length + 1, edge.san))}</span>
         <span class="share">${bar(edge.target)}</span>
         <span class="count">${number(edge.games)} · ${percent(edge.games, node.games)}</span>
       </li>`).join('')
-    : `<li class="empty">${node ? 'No position after this one is in the graph.' : 'Go back to a position in the graph to see its moves.'}</li>`
+    : `<li class="empty">${escape(node ? t('master.noNext') : t('master.backForMoves'))}</li>`
 }
 
 function renderPrevious(node) {
   const list = node?.in ?? []
-  $('previous-caption').textContent = list.length > 1 ? `${list.length} move orders` : ''
+  $('previous-caption').textContent = list.length > 1 ? t('count.moveOrders', { count: list.length }) : ''
   $('previous').innerHTML = list.length
     ? list.map((edge, i) => `<li data-index="${i}" title="${escape(edge.source.line.join(' '))}">
         <span class="move">${escape(label(edge.source.depth + 1, edge.san))}</span>
-        <span class="from">after ${escape(edge.source.depth ? lineText(edge.source.line) : 'the start')}</span>
+        <span class="from">${escape(t('common.after', { moves: edge.source.depth ? lineText(edge.source.line) : t('common.theStart') }))}</span>
         <span class="count">${number(edge.games)}</span>
       </li>`).join('')
-    : `<li class="empty">${node?.depth === 0 ? 'This is the starting position.' : 'No earlier position in the graph leads here.'}</li>`
+    : `<li class="empty">${escape(node?.depth === 0 ? t('common.isStart') : t('master.noPrevious'))}</li>`
 }
 
 function tooltip(node, event) {
@@ -208,27 +211,27 @@ function tooltip(node, event) {
     return
   }
   const total = node.white + node.draws + node.black
-  tip.innerHTML = `<div class="head"><b>${escape(node.label)}</b><span>${escape(node.opening || 'Starting position')}</span></div>
-    <div>${escape(lineText(node.line)) || 'No moves yet'}</div>
-    <div>${number(node.games)} games · White ${percent(node.white, total)} · Draw ${percent(node.draws, total)} · Black ${percent(node.black, total)}</div>`
+  tip.innerHTML = `<div class="head"><b>${escape(node.label)}</b><span>${escape(node.opening || t('common.startingPosition'))}</span></div>
+    <div>${escape(lineText(node.line) || t('common.noMoves'))}</div>
+    <div>${escape(t('master.tooltipResults', { games: t('count.games', { count: node.games }), white: percent(node.white, total), draw: percent(node.draws, total), black: percent(node.black, total) }))}</div>`
   placeTooltip(tip, event)
 }
 
 function renderAbout() {
   const { meta } = data
-  const source = meta.source ? (meta.sourceUrl ? link(meta.sourceUrl, meta.source) : escape(meta.source)) : 'your own PGN files'
+  const source = meta.source ? (meta.sourceUrl ? link(meta.sourceUrl, meta.source) : escape(meta.source)) : escape(t('about.ownPgn'))
   $('about-body').innerHTML = `
-    <p>Every position from the first ${Math.ceil(meta.plies / 2)} moves of ${number(meta.games)} chess games, as one graph. Different move orders that reach the same position meet in one node. Node size is the number of games and color is the opening family.</p>
-    <p>Click a position to see its board, results and next moves, or play moves on the board yourself.</p>
-    <p>To see your own games as a graph, with Stockfish judging every move, open <a href="games.html">Your games</a>.</p>
-    <h3>Credits</h3>
+    <p>${html('about.masterGraph', { moves: Math.ceil(meta.plies / 2), games: number(meta.games) })}</p>
+    <p>${escape(t('about.explore'))}</p>
+    <p>${html('about.yourGames')}</p>
+    <h3>${escape(t('about.credits'))}</h3>
     <ul>
-      <li>Games from ${source}${meta.sourceNote ? `<span>${escape(meta.sourceNote)}</span>` : ''}</li>
-      <li>Opening names from ${link('https://github.com/lichess-org/chess-openings', 'lichess-org/chess-openings')}<span>CC0 1.0</span></li>
-      <li>Chess pieces by ${link('https://commons.wikimedia.org/wiki/User:Cburnett', 'Colin M.L. Burnett')}<span>${link('https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 3.0')}</span></li>
-      <li>Built with ${link('https://github.com/jhlywa/chess.js', 'chess.js')} and ${link('https://d3js.org/d3-force', 'd3-force')}<span>BSD 2-Clause and ISC licenses</span></li>
+      <li>${html('about.gamesSource', { source: raw(source), sourceNote: raw(meta.sourceNote ? `<span>${escape(meta.sourceNote)}</span>` : '') })}</li>
+      <li>${html('about.openingNames', { openings: raw(link('https://github.com/lichess-org/chess-openings', 'lichess-org/chess-openings')) })}</li>
+      <li>${html('about.pieces', { artist: raw(link('https://commons.wikimedia.org/wiki/User:Cburnett', 'Colin M.L. Burnett')), license: raw(link('https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 3.0')) })}</li>
+      <li>${html('about.libraries', { chess: raw(link('https://github.com/jhlywa/chess.js', 'chess.js')), force: raw(link('https://d3js.org/d3-force', 'd3-force')) })}</li>
     </ul>
-    <h3>Source code</h3>
-    <p>${link('https://github.com/joshuadam/chess-visualization', 'joshuadam/chess-visualization')} on GitHub, MIT license.</p>
-    <p>This is an independent project. It is not affiliated with or endorsed by Lichess or Chess.com.</p>`
+    <h3>${escape(t('about.sourceCode'))}</h3>
+    <p>${html('about.repository', { repository: raw(link('https://github.com/joshuadam/chess-visualization', 'joshuadam/chess-visualization')) })}</p>
+    <p>${escape(t('about.independent'))}</p>`
 }

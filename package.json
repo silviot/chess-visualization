@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node src/index.js",
     "view": "node src/server.js",
-    "export": "node src/export.js"
+    "export": "node src/export.js",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=18"

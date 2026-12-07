@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 import { Chess } from 'chess.js'
 import { keyOf, label } from './ui.js'
 
@@ -87,7 +88,7 @@ export function buildRepertoire(games, { color = null, plies, openings }) {
     const named = openings[node.key]
     node.named = !!named
     ;[node.eco, node.opening] = named ?? (node.parent ? [node.parent.eco, node.parent.opening] : ['', ''])
-    node.label = node.depth ? label(node.depth, node.line.at(-1)) : 'Start'
+    node.label = node.depth ? label(node.depth, node.line.at(-1)) : t('common.start')
     node.out.sort((a, b) => b.games - a.games)
     node.in.sort((a, b) => b.games - a.games)
     node.list.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`))

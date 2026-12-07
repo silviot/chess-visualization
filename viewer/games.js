@@ -1,3 +1,4 @@
+import { t, html, raw, decimal, list as formatList, setupI18n } from './i18n.js'
 import { Chess } from 'chess.js'
 import { createGraph } from './graph.js'
 import { createBoard } from './board.js'
@@ -7,6 +8,8 @@ import { speeds, fetchLichess, fetchChessCom } from './sources.js'
 import { createEngine, judge, qualities, severity, formatScore, cpuThreads, maxWorkers, defaultWorkers } from './engine.js'
 import { buildRepertoire } from './repertoire.js'
 import * as store from './store.js'
+
+setupI18n()
 
 // Group colors of the graph. Later groups are drawn on top, so mistakes stay visible.
 const colors = {
@@ -22,10 +25,10 @@ const colors = {
 // Both holds all games. White and Black hold only the games where the player had that color.
 const sides = ['both', 'white', 'black']
 const colorOf = { both: null, white: 'w', black: 'b' }
-const titles = { both: 'White and Black', white: 'White', black: 'Black' }
+const titles = { both: t('common.bothColors'), white: t('common.white'), black: t('common.black') }
 const defaults = { plies: 20, depth: 16 }
 const firstMistakes = 8
-const plural = { inaccuracy: 'inaccuracies', mistake: 'mistakes', blunder: 'blunders' }
+const plural = { inaccuracy: t('quality.inaccuracies'), mistake: t('quality.mistakes'), blunder: t('quality.blunders') }
 const firstGames = 6
 
 const params = new URLSearchParams(location.search)
@@ -105,7 +108,7 @@ onKeys({ ArrowLeft: back, ArrowRight: forward, Home: () => goTo([]), f: () => bo
 setupSearch($('search'), $('results'), {
   candidates: () => state.tree?.nodes.filter(node => node.named) ?? [],
   choose: node => goTo(node.line),
-  empty: 'No opening with that name in your games'
+  empty: t('search.noPlayerOpening')
 })
 addEventListener('hashchange', () => {
   if (!state.trees) return
@@ -128,7 +131,7 @@ function start(session, { side = null, moves = [] } = {}) {
   document.body.classList.remove('no-games')
   for (const side of sides) $(`count-${side}`).textContent = number(state.trees[side].games.length)
   const names = [...new Set(session.games.map(game => game.player))]
-  $('summary').textContent = `${names.slice(0, 2).join(', ')}${names.length > 2 ? ` and ${names.length - 2} more` : ''} · ${number(session.games.length)} ${session.games.length === 1 ? 'game' : 'games'}`
+  $('summary').textContent = t('games.summary', { names: names.length > 2 ? t('games.moreNames', { names: names.slice(0, 2).join(", "), count: number(names.length - 2) }) : names.join(", "), games: t('count.games', { count: session.games.length }) })
   showSide(side && state.trees[side].games.length ? side : 'both', moves)
   analyze()
 }
@@ -162,7 +165,7 @@ function showSide(side, moves = []) {
       visible: visibleTest()
     })
     const once = tree.nodes.filter(node => node.games === 1).length
-    $('hide-once-label').title = `Hides ${number(once)} of ${number(tree.nodes.length)} positions in the graph. The side panel still shows them.`
+    $('hide-once-label').title = t('games.hideOnceHint', { hidden: number(once), total: number(tree.nodes.length) })
   } else {
     showEmpty('side')
   }
@@ -176,13 +179,13 @@ function showEmpty(kind) {
   const action = $('empty-action')
   delete action.dataset.side
   if (kind === 'start') {
-    $('empty-title').textContent = 'See your openings as a graph'
-    $('empty-text').textContent = 'Import your games from Lichess, Chess.com or a PGN file. Every position you reached becomes a node and every move an edge. Stockfish judges your moves, right in your browser.'
-    action.textContent = 'Import games'
+    $('empty-title').textContent = t('games.emptyTitle')
+    $('empty-text').textContent = t('games.emptyDescription')
+    action.textContent = t('import.open')
   } else if (kind === 'side') {
-    $('empty-title').textContent = `No games as ${titles[state.side]}`
-    $('empty-text').textContent = `None of the imported games has you playing ${titles[state.side]}.`
-    action.textContent = 'Show all your games'
+    $('empty-title').textContent = t('games.noColorTitle', { color: titles[state.side] })
+    $('empty-text').textContent = t('games.noColorDescription', { color: titles[state.side] })
+    action.textContent = t('games.showAll')
     action.dataset.side = 'both'
   }
 }
@@ -359,7 +362,7 @@ function renderProgress() {
   $('legend').classList.toggle('analyzing', analysis.done < analysis.total)
   if (analysis.failed) {
     box.hidden = false
-    $('progress-text').textContent = `Stockfish could not run here: ${analysis.failed.message}`
+    $('progress-text').textContent = t('analysis.failed', { error: analysis.failed.message })
     return
   }
   if (!state.session || !analysis.total) {
@@ -369,8 +372,8 @@ function renderProgress() {
   box.hidden = false
   const done = Math.min(analysis.done, analysis.total)
   $('progress-text').textContent = done < analysis.total
-    ? `${analysis.paused ? 'Paused' : 'Stockfish'} · ${number(done)} of ${number(analysis.total)} positions`
-    : `${number(analysis.total)} positions analyzed · depth ${analysis.depth}`
+    ? t('analysis.progress', { engine: analysis.paused ? t('analysis.paused') : "Stockfish", done: number(done), total: number(analysis.total) })
+    : t('analysis.complete', { count: number(analysis.total), depth: number(analysis.depth) })
   $('progress-bar').style.width = `${(done / analysis.total) * 100}%`
   box.classList.toggle('done', done >= analysis.total)
 }
@@ -389,7 +392,7 @@ function setupThreads() {
   })
   $('pause').addEventListener('click', () => {
     analysis.paused = !analysis.paused
-    const name = analysis.paused ? 'Resume Stockfish' : 'Pause Stockfish'
+    const name = analysis.paused ? t('analysis.resume') : t('analysis.pause')
     $('pause').setAttribute('aria-pressed', String(analysis.paused))
     $('pause').setAttribute('aria-label', name)
     $('pause').title = name
@@ -399,7 +402,7 @@ function setupThreads() {
 
 function renderThreads() {
   const threads = Number($('threads').value)
-  $('threads-text').textContent = `${threads} of ${cpuThreads()} ${cpuThreads() === 1 ? 'thread' : 'threads'}`
+  $('threads-text').textContent = t('analysis.threads', { used: number(threads), count: cpuThreads() })
 }
 
 // Moving around
@@ -468,12 +471,12 @@ function update(moves) {
 function render() {
   const node = state.node
   const [eco, name] = state.opening ?? ['', '']
-  $('title').textContent = name || 'Starting position'
+  $('title').textContent = name || t('common.startingPosition')
   $('title').title = name
   $('eco').hidden = !eco
   $('eco').textContent = eco
   board.set(chess, chess.history({ verbose: true }).at(-1), arrows())
-  $('status').textContent = node || !state.trees ? '' : 'Not in your games'
+  $('status').textContent = node || !state.trees ? '' : t('games.notInGames')
   $('back').disabled = !state.moves.length
   $('forward').disabled = !node?.out.length
   renderResults(node)
@@ -511,13 +514,13 @@ function arrow(uci, kind) {
 function renderEval() {
   const evaluation = evals.get(keyOf(chess.fen()))
   if (!evaluation) {
-    $('eval').innerHTML = `<span class="note">${analysis.failed ? 'Stockfish is not available in this browser.' : 'Waiting for Stockfish…'}</span>`
+    $('eval').innerHTML = `<span class="note">${escape(analysis.failed ? t('analysis.unavailable') : t('analysis.waiting'))}</span>`
     return
   }
   const best = evaluation.best ? sanOf(chess.fen(), evaluation.best) : ''
   $('eval').innerHTML = `<span class="score">${escape(formatScore(evaluation.cp))}</span>
-    ${best ? `<span>Best move <b>${escape(label(state.moves.length + 1, best))}</b></span>` : ''}
-    <span class="note">depth ${evaluation.depth}</span>`
+    ${best ? `<span>${html('analysis.bestMove', { move: label(state.moves.length + 1, best) })}</span>` : ''}
+    <span class="note">${escape(t('analysis.depth', { depth: evaluation.depth }))}</span>`
 }
 
 function renderLine() {
@@ -525,7 +528,7 @@ function renderLine() {
     const judgement = edge?.mine ? judged(edge) : null
     return judgement && severity[judgement.quality] ? `q-${judgement.quality}` : ''
   })
-  $('line').innerHTML = moveRows(state.moves, state.moves.length - 1, classes) || '<li class="empty">Make a move on the board or click a position in the graph.</li>'
+  $('line').innerHTML = moveRows(state.moves, state.moves.length - 1, classes) || `<li class="empty">${escape(t('common.makeMove'))}</li>`
 }
 
 function renderNext(node) {
@@ -534,15 +537,15 @@ function renderNext(node) {
   // In Both a position can be your move in some games and your opponent's in others.
   const yours = node?.yours ?? 0
   const suggest = yours > 0 && evaluation?.best && !list.some(edge => edge.uci === evaluation.best)
-  $('next-caption').textContent = list.length ? (yours === node.games ? 'your moves' : yours ? 'yours and your opponents’' : 'your opponents’ moves') : ''
+  $('next-caption').textContent = list.length ? (yours === node.games ? t('games.yourMovesCaption') : yours ? t('games.sharedMovesCaption') : t('games.opponentsMovesCaption')) : ''
   const rows = list.map((edge, i) => {
     const judgement = edge.mine ? judged(edge) : null
     const tag = !edge.mine
       ? '<span class="tag"></span>'
       : judgement
-        ? `<span class="tag q-${judgement.quality}">${qualities[judgement.quality]}</span>`
-        : '<span class="tag pending">Waiting</span>'
-    const shared = edge.mine && edge.mine < edge.games ? `you played it in ${number(edge.mine)} of ${number(edge.games)} games` : ''
+        ? `<span class="tag q-${judgement.quality}">${escape(qualities[judgement.quality])}</span>`
+        : `<span class="tag pending">${escape(t('analysis.waitingShort'))}</span>`
+    const shared = edge.mine && edge.mine < edge.games ? t('games.sharedMove', { played: number(edge.mine), total: number(edge.games) }) : ''
     const title = [judgement ? describe(edge, judgement) : edge.target.opening, shared].filter(Boolean).join(' · ')
     return `<li data-index="${i}" title="${escape(title)}">
         <span class="move">${escape(label(state.moves.length + 1, edge.san))}</span>
@@ -553,21 +556,21 @@ function renderNext(node) {
   })
   if (suggest) {
     const san = sanOf(chess.fen(), evaluation.best)
-    rows.push(`<li data-best="${escape(evaluation.best)}" class="suggest" title="Stockfish’s choice, not played in your games">
+    rows.push(`<li data-best="${escape(evaluation.best)}" class="suggest" title="${escape(t('analysis.suggestedHint'))}">
         <span class="move">${escape(label(state.moves.length + 1, san))}</span>
-        <span class="tag q-best">Best</span>
-        <span class="share note">Not played yet</span>
+        <span class="tag q-best">${escape(t('quality.best'))}</span>
+        <span class="share note">${escape(t('analysis.notPlayed'))}</span>
         <span class="count"></span>
       </li>`)
   }
-  $('next').innerHTML = rows.join('') || `<li class="empty">${node ? 'Your games stop here, or go deeper than the moves per game you chose.' : 'Go back to a position in your games to see its moves.'}</li>`
+  $('next').innerHTML = rows.join('') || `<li class="empty">${escape(node ? t('games.noNext') : t('games.backForMoves'))}</li>`
 }
 
 function describe(edge, judgement) {
   const best = evals.get(edge.source.key)?.best
   const parts = [qualities[judgement.quality]]
-  if (judgement.pawns >= 0.05 && judgement.quality !== 'best') parts.push(`loses ${judgement.pawns.toFixed(1)} pawns`)
-  if (best && best !== edge.uci) parts.push(`best was ${label(edge.source.depth + 1, sanOf(edge.source.fen, best))}`)
+  if (judgement.pawns >= 0.05 && judgement.quality !== 'best') parts.push(t('analysis.losesPawns', { pawns: decimal(judgement.pawns, 1) }))
+  if (best && best !== edge.uci) parts.push(t('analysis.bestWas', { move: label(edge.source.depth + 1, sanOf(edge.source.fen, best)) }))
   return parts.join(' · ')
 }
 
@@ -595,19 +598,18 @@ function renderStats() {
   }
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0)
   const games = state.tree.paths.length
-  $('stats-caption').textContent = `first ${state.session.settings.plies / 2} moves`
+  $('stats-caption').textContent = t('games.firstMoves', { count: number(state.session.settings.plies / 2) })
   if (!total) {
-    $('stats-body').innerHTML = `<p class="note">${analysis.failed ? 'Stockfish is not available, so your moves are not judged.' : 'Stockfish is still checking your moves…'}</p>`
+    $('stats-body').innerHTML = `<p class="note">${escape(analysis.failed ? t('analysis.notJudged') : t('analysis.checking'))}</p>`
     return
   }
-  const side = state.side === 'both' ? '' : ` as ${titles[state.side]}`
   $('stats-body').innerHTML = `<div class="bar">${Object.entries(qualities).map(([quality, name]) =>
-      `<span style="width: ${(counts[quality] / total) * 100}%; background: var(--q-${quality})" title="${name} · ${number(counts[quality])} ${counts[quality] === 1 ? 'move' : 'moves'}"></span>`).join('')}</div>
+      `<span style="width: ${(counts[quality] / total) * 100}%; background: var(--q-${quality})" title="${escape(name)} · ${escape(t('count.moves', { count: counts[quality] }))}"></span>`).join('')}</div>
     <ul class="facts stats">${Object.entries(qualities).map(([quality, name]) =>
-      `<li title="${number(counts[quality])} of ${number(total)} moves"><i style="background: var(--q-${quality})"></i>${name} <b>${percent(counts[quality], total)}</b></li>`).join('')}</ul>
+      `<li title="${escape(t('games.moveShare', { count: number(counts[quality]), total: number(total) }))}"><i style="background: var(--q-${quality})"></i>${escape(name)} <b>${percent(counts[quality], total)}</b></li>`).join('')}</ul>
     <p class="note stats-note">${waiting
-      ? `Stockfish has judged ${number(total)} of ${number(total + waiting)} of your moves so far.`
-      : `A blunder in the opening of <b>${percent(withBlunder, games)}</b> of your games${side}, a mistake or worse in <b>${percent(withMistake, games)}</b>.`}</p>`
+      ? escape(t('analysis.judgedProgress', { done: number(total), total: number(total + waiting) }))
+      : html(state.side === 'both' ? 'games.mistakeRate' : 'games.colorMistakeRate', { blunder: percent(withBlunder, games), mistake: percent(withMistake, games), color: titles[state.side] })}</p>`
 }
 
 function renderMistakes() {
@@ -621,33 +623,33 @@ function renderMistakes() {
   const list = state.allMistakes ? state.mistakes : state.mistakes.slice(0, firstMistakes)
   for (const button of document.querySelectorAll('[data-quality]')) {
     const quality = button.dataset.quality
-    const name = plural[quality][0].toUpperCase() + plural[quality].slice(1)
+    const name = t(`quality.${quality}Plural`)
     button.setAttribute('aria-pressed', String(state.shown.has(quality)))
     button.title = `${name}: ${number(all.filter(edge => edge.judged.quality === quality).length)}`
   }
   const shown = Object.keys(plural).filter(quality => state.shown.has(quality)).map(quality => plural[quality])
-  const none = shown.length > 1 ? `${shown.slice(0, -1).join(', ')} or ${shown.at(-1)}` : shown[0]
+  const none = formatList(shown)
   const empty = analysis.failed
-    ? 'Stockfish is not available, so your moves are not judged.'
+    ? t('analysis.notJudged')
     : waiting
-      ? 'Stockfish is still checking your moves…'
+      ? t('analysis.checking')
       : !shown.length
-        ? 'Turn on ?!, ? or ?? above to list your moves.'
-        : `No ${none} in your first ${state.session.settings.plies / 2} moves${state.side === 'both' ? '' : ` as ${titles[state.side]}`}.`
+        ? t('games.enableQualities')
+        : t(state.side === 'both' ? 'games.noMistakes' : 'games.noColorMistakes', { qualities: none, moves: number(state.session.settings.plies / 2), color: titles[state.side] })
   $('mistakes').innerHTML = list.length
     ? list.map((edge, i) => {
         const { quality, pawns } = edge.judged
         const best = evals.get(edge.source.key)?.best
         return `<li data-index="${i}" title="${escape(describe(edge, edge.judged))}">
           <span class="move"><i class="dot q-${quality}"></i>${escape(label(edge.source.depth + 1, edge.san))}</span>
-          <span class="from">after ${escape(edge.source.depth ? lineText(edge.source.line) : 'the start')}</span>
-          <span class="count">${number(edge.mine)} ${edge.mine === 1 ? 'game' : 'games'}</span>
-          <span class="detail"><span class="q-text q-${quality}">${qualities[quality]}</span> · −${pawns.toFixed(1)}${best ? ` · best ${escape(label(edge.source.depth + 1, sanOf(edge.source.fen, best)))}` : ''}</span>
+          <span class="from">${escape(t('common.after', { moves: edge.source.depth ? lineText(edge.source.line) : t('common.theStart') }))}</span>
+          <span class="count">${escape(t('count.games', { count: edge.mine }))}</span>
+          <span class="detail"><span class="q-text q-${quality}">${escape(qualities[quality])}</span> · −${decimal(pawns, 1)}${best ? ` · ${escape(t('analysis.bestShort', { move: label(edge.source.depth + 1, sanOf(edge.source.fen, best)) }))}` : ''}</span>
         </li>`
       }).join('')
-    : `<li class="empty">${empty}</li>`
+    : `<li class="empty">${escape(empty)}</li>`
   $('mistakes-foot').hidden = state.mistakes.length <= firstMistakes
-  $('mistakes-more').textContent = state.allMistakes ? 'Show fewer' : `Show all ${number(state.mistakes.length)}`
+  $('mistakes-more').textContent = state.allMistakes ? t('common.showFewer') : t('common.showAll', { count: number(state.mistakes.length) })
 }
 
 // A small board next to a hovered mistake: the position before it, with the mistake and the best move as arrows.
@@ -663,7 +665,7 @@ function showPreview(edge, row) {
     const last = source.via ? arrow(source.via.uci) : null
     preview.board.orient(source.turn)
     preview.board.set(new Chess(source.fen), last, list)
-    $('preview-text').innerHTML = `<p><b>${escape(label(source.depth + 1, edge.san))}</b> after ${escape(source.depth ? lineText(source.line) : 'the start')}</p>
+    $('preview-text').innerHTML = `<p>${html('games.previewMove', { move: label(source.depth + 1, edge.san), previous: source.depth ? lineText(source.line) : t('common.theStart') })}</p>
       <p><span class="q-text q-${judgement.quality}">${escape(describe(edge, judgement))}</span></p>`
   }
   box.hidden = false
@@ -687,29 +689,29 @@ function hidePreview() {
 }
 
 function renderResults(node) {
-  $('games-caption').textContent = node ? `${number(node.games)} ${node.games === 1 ? 'game' : 'games'}` : ''
+  $('games-caption').textContent = node ? t('count.games', { count: node.games }) : ''
   if (!node) {
-    $('results-body').innerHTML = '<p class="note">None of your games reached this position.</p>'
+    $('results-body').innerHTML = `<p class="note">${escape(t('games.positionMissing'))}</p>`
     $('game-list').innerHTML = ''
     return
   }
   const total = node.win + node.draw + node.loss
   $('results-body').innerHTML = `${bar(node)}
     <ul class="facts">
-      <li><i style="background: var(--result-win)"></i>Won <b>${percent(node.win, total)}</b></li>
-      <li><i style="background: var(--result-draw)"></i>Drawn <b>${percent(node.draw, total)}</b></li>
-      <li><i style="background: var(--result-loss)"></i>Lost <b>${percent(node.loss, total)}</b></li>
+      <li><i style="background: var(--result-win)"></i>${escape(t('results.won'))} <b>${percent(node.win, total)}</b></li>
+      <li><i style="background: var(--result-draw)"></i>${escape(t('results.drawn'))} <b>${percent(node.draw, total)}</b></li>
+      <li><i style="background: var(--result-loss)"></i>${escape(t('results.lost'))} <b>${percent(node.loss, total)}</b></li>
     </ul>`
-  const words = { win: 'Won', draw: 'Drawn', loss: 'Lost' }
+  const words = { win: t('results.won'), draw: t('results.drawn'), loss: t('results.lost') }
   const rows = node.list.slice(0, firstGames).map(game => {
     const name = `${game.opponent}${game.opponentElo ? ` (${game.opponentElo})` : ''}`
     const when = [game.date, game.speed].filter(Boolean).join(' · ')
-    const inner = `<span class="result r-${game.outcome ?? 'none'}">${words[game.outcome] ?? '–'}</span>
-      <span class="opponent">vs ${escape(name)}</span>
+    const inner = `<span class="result r-${game.outcome ?? 'none'}">${escape(words[game.outcome] ?? '–')}</span>
+      <span class="opponent">${escape(t('games.versus', { name }))}</span>
       <span class="count">${escape(when)}</span>`
-    return game.url ? `<li><a href="${escape(game.url)}" target="_blank" rel="noopener" title="Open the game">${inner}</a></li>` : `<li><div class="game">${inner}</div></li>`
+    return game.url ? `<li><a href="${escape(game.url)}" target="_blank" rel="noopener" title="${escape(t('games.openGame'))}">${inner}</a></li>` : `<li><div class="game">${inner}</div></li>`
   })
-  if (node.list.length > firstGames) rows.push(`<li class="empty">and ${number(node.list.length - firstGames)} more</li>`)
+  if (node.list.length > firstGames) rows.push(`<li class="empty">${escape(t('games.moreGames', { count: number(node.list.length - firstGames) }))}</li>`)
   $('game-list').innerHTML = rows.join('')
 }
 
@@ -720,14 +722,14 @@ function bar(node) {
 
 function renderPrevious(node) {
   const list = node?.in ?? []
-  $('previous-caption').textContent = list.length > 1 ? `${list.length} move orders` : ''
+  $('previous-caption').textContent = list.length > 1 ? t('count.moveOrders', { count: list.length }) : ''
   $('previous').innerHTML = list.length
     ? list.map((edge, i) => `<li data-index="${i}" title="${escape(edge.source.line.join(' '))}">
         <span class="move">${escape(label(edge.source.depth + 1, edge.san))}</span>
-        <span class="from">after ${escape(edge.source.depth ? lineText(edge.source.line) : 'the start')}</span>
+        <span class="from">${escape(t('common.after', { moves: edge.source.depth ? lineText(edge.source.line) : t('common.theStart') }))}</span>
         <span class="count">${number(edge.games)}</span>
       </li>`).join('')
-    : `<li class="empty">${node?.depth === 0 ? 'This is the starting position.' : 'No earlier position in your games leads here.'}</li>`
+    : `<li class="empty">${escape(node?.depth === 0 ? t('common.isStart') : t('games.noPrevious'))}</li>`
 }
 
 function setupList(id, target, choose) {
@@ -751,9 +753,9 @@ function tooltip(node, event) {
   }
   const total = node.win + node.draw + node.loss
   const judgement = node.via?.mine ? judged(node.via) : null
-  tip.innerHTML = `<div class="head"><b>${escape(node.label)}</b><span>${escape(node.opening || 'Starting position')}</span></div>
-    <div>${escape(lineText(node.line)) || 'No moves yet'}</div>
-    <div>${number(node.games)} ${node.games === 1 ? 'game' : 'games'} · Won ${percent(node.win, total)} · Drawn ${percent(node.draw, total)} · Lost ${percent(node.loss, total)}</div>
+  tip.innerHTML = `<div class="head"><b>${escape(node.label)}</b><span>${escape(node.opening || t('common.startingPosition'))}</span></div>
+    <div>${escape(lineText(node.line) || t('common.noMoves'))}</div>
+    <div>${escape(t('games.tooltipResults', { games: t('count.games', { count: node.games }), won: percent(node.win, total), drawn: percent(node.draw, total), lost: percent(node.loss, total) }))}</div>
     ${judgement ? `<div><span class="q-text q-${judgement.quality}">${escape(describe(node.via, judgement))}</span></div>` : ''}`
   placeTooltip(tip, event)
 }
@@ -768,9 +770,9 @@ function sanOf(fen, uci) {
 
 function renderLegend() {
   $('legend').innerHTML = [
-    ...Object.entries(qualities).map(([quality, name]) => `<li><span class="dot" style="background: var(--q-${quality})"></span>${name}</li>`),
-    '<li><span class="dot" style="background: var(--q-other)"></span>Opponent’s move</li>',
-    '<li class="waiting"><span class="dot" style="background: var(--q-pending)"></span>Not analyzed yet</li>'
+    ...Object.entries(qualities).map(([quality, name]) => `<li><span class="dot" style="background: var(--q-${quality})"></span>${escape(name)}</li>`),
+    `<li><span class="dot" style="background: var(--q-other)"></span>${escape(t('games.opponentMove'))}</li>`,
+    `<li class="waiting"><span class="dot" style="background: var(--q-pending)"></span>${escape(t('analysis.notAnalyzed'))}</li>`
   ].join('')
 }
 
@@ -837,11 +839,11 @@ function setTab(tab) {
   document.querySelector('[data-panel="file"]').hidden = tab !== 'file'
   if (tab !== 'file') {
     $('speeds').innerHTML = Object.entries(speeds[tab])
-      .map(([value, name]) => `<label class="chip"><input type="checkbox" value="${value}" checked><span>${name}</span></label>`)
+      .map(([value, name]) => `<label class="chip"><input type="checkbox" value="${value}" checked><span>${escape(name)}</span></label>`)
       .join('')
     $('online-note').textContent = tab === 'lichess'
-      ? 'Reads your latest games from the Lichess API, about 20 games a second.'
-      : 'Chess.com keeps games per month. This reads the months newest first until it has enough games.'
+      ? t('import.lichessNote')
+      : t('import.chesscomNote')
     const last = state.session?.games.find(game => game.source === tab)?.player
     if (last && (!$('username').value || $('username').dataset.auto === 'true')) {
       $('username').value = last
@@ -860,15 +862,15 @@ function detectPlayer() {
   const text = [...importer.files.map(file => file.text), $('paste').value].join('\n\n')
   const parsed = text.trim() ? parsePgn(text) : []
   const names = players(parsed)
-  $('player-list').innerHTML = names.slice(0, 8).map(entry => `<option value="${escape(entry.name)}">${entry.games} games</option>`).join('')
+  $('player-list').innerHTML = names.slice(0, 8).map(entry => `<option value="${escape(entry.name)}">${escape(t('count.games', { count: entry.games }))}</option>`).join('')
   if (names.length && (!$('player').value || $('player').dataset.auto === 'true')) {
     $('player').value = names[0].name
     $('player').dataset.auto = 'true'
   }
   const fileNames = importer.files.map(file => file.name).join(', ')
   $('files-note').textContent = parsed.length
-    ? `${fileNames ? `${fileNames}: ` : ''}${number(parsed.length)} games${names.length ? `, ${names[0].name} plays in ${number(names[0].games)}` : ''}.`
-    : 'One file or many. Each game needs its White and Black tags.'
+    ? t(names.length ? 'import.detectedPlayerGames' : 'import.detectedGames', { files: fileNames ? t('import.filePrefix', { files: fileNames }) : "", count: number(parsed.length), name: names[0]?.name, played: number(names[0]?.games ?? 0) })
+    : t('import.filesNote')
 }
 
 // partial, when given, holds games Chess.com sent before it stopped answering: { text, count, names }.
@@ -887,34 +889,34 @@ async function runImport(partial = null) {
     } else if (tab === 'file') {
       text = [...importer.files.map(file => file.text), $('paste').value].join('\n\n')
       names = [$('player').value]
-      if (!text.trim()) throw new Error('Choose a PGN file or paste your games first.')
-      if (!names[0].trim()) throw new Error('Enter your name as it appears in the games.')
+      if (!text.trim()) throw new Error(t('import.choosePgn'))
+      if (!names[0].trim()) throw new Error(t('import.enterPlayer'))
     } else {
       const username = $('username').value.trim()
       const chosen = [...$('speeds').querySelectorAll('input:checked')].map(input => input.value)
-      if (!username) throw new Error('Enter your username.')
-      if (!chosen.length) throw new Error('Choose at least one time control.')
+      if (!username) throw new Error(t('import.enterUsername'))
+      if (!chosen.length) throw new Error(t('import.chooseSpeed'))
       const options = { max: Number($('max').value), speeds: chosen, signal: controller.signal, onProgress: message }
       names = [username]
       text = tab === 'lichess' ? await fetchLichess(username, options) : await fetchChessCom(username, options)
     }
-    message('Reading the games…')
+    message(t('import.reading'))
     const parsed = parsePgn(text)
     const { games } = gamesOf(parsed, names, tab)
     if (!games.length) {
       throw new Error(parsed.length
-        ? `None of the ${number(parsed.length)} games is a standard game played by ${names[0]}.`
-        : 'No games found. Try other time controls.')
+        ? t('import.noStandardGames', { count: number(parsed.length), name: names[0] })
+        : t('import.noGames'))
     }
     const keep = $('keep').checked && state.session
     const session = { games: mergeGames(keep ? state.session.games : [], games), settings: readSettings(), imported: new Date().toISOString() }
     $('import').close()
     start(session)
   } catch (error) {
-    if (error.name === 'AbortError') return message('Stopped.')
+    if (error.name === 'AbortError') return message(t('import.stopped'))
     const actions = []
-    if (error.partial) actions.push({ label: error.partial.count === 1 ? 'Import the game read so far' : `Import the ${number(error.partial.count)} games read so far`, run: () => runImport({ ...error.partial, names }) })
-    if (error.file) actions.push({ label: 'Import a PGN file instead', run: showFileHelp })
+    if (error.partial) actions.push({ label: t('import.partial', { count: error.partial.count }), run: () => runImport({ ...error.partial, names }) })
+    if (error.file) actions.push({ label: t('import.usePgn'), run: showFileHelp })
     message(error.message, true, actions)
   } finally {
     importer.controller = null
@@ -934,7 +936,7 @@ function readSettings() {
 
 function setBusy(busy) {
   $('import-submit').disabled = busy
-  $('import-cancel').textContent = busy ? 'Stop' : 'Cancel'
+  $('import-cancel').textContent = busy ? t('common.stop') : t('common.cancel')
   for (const element of $('import-form').querySelectorAll('input, select, textarea, [data-tab], #apply')) element.disabled = busy
 }
 
@@ -958,18 +960,18 @@ function message(text, error = false, actions = []) {
 
 function renderAbout() {
   $('about-body').innerHTML = `
-    <p>Your own games as one graph. Every position from the first moves of your games is a node and every move is an edge. Move orders that reach the same position meet in one node. Node size is the number of games. Your moves sums up how your own moves in these first moves were judged. Both shows all your games together. White and Black show only the games where you had that color.</p>
-    <p>Stockfish checks every position and judges each of your moves by how much it lowers your chance to win, the way Lichess does. Only your own moves are judged: your opponents’ moves stay gray. Best is Stockfish’s own first choice. Good loses less than 5% chance to win, an inaccuracy 5 to 10%, a mistake 10 to 15% and a blunder more than 15%.</p>
-    <p>Everything runs in your browser. Your games come straight from Lichess or Chess.com, and Stockfish runs on your computer. By default it uses a quarter of your processor’s threads; the box at the top right can pause it or give it more or fewer threads. Your games are not stored: reloading the page clears them. Only Stockfish’s evaluations are kept in this browser, so positions you analyzed before come back at once.</p>
-    <h3>Credits</h3>
+    <p>${escape(t('about.playerGraph'))}</p>
+    <p>${escape(t('about.judging'))}</p>
+    <p>${escape(t('about.privacy'))}</p>
+    <h3>${escape(t('about.credits'))}</h3>
     <ul>
-      <li>${link('https://github.com/nmrugg/stockfish.js', 'Stockfish.js')}, ${link('https://stockfishchess.org', 'Stockfish')} 19 with a small network, in WebAssembly<span>${link('vendor/stockfish.LICENSE.txt', 'GPL 3.0')}. The source code is at ${link('https://github.com/nmrugg/stockfish.js', 'nmrugg/stockfish.js')}.</span></li>
-      <li>Games from the ${link('https://lichess.org/api', 'Lichess API')} and the ${link('https://www.chess.com/news/view/published-data-api', 'Chess.com published data API')}</li>
-      <li>Opening names from ${link('https://github.com/lichess-org/chess-openings', 'lichess-org/chess-openings')}<span>CC0 1.0</span></li>
-      <li>Chess pieces by ${link('https://commons.wikimedia.org/wiki/User:Cburnett', 'Colin M.L. Burnett')}<span>${link('https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 3.0')}</span></li>
-      <li>Built with ${link('https://github.com/jhlywa/chess.js', 'chess.js')} and ${link('https://d3js.org/d3-force', 'd3-force')}<span>BSD 2-Clause and ISC licenses</span></li>
+      <li>${html('about.stockfish', { worker: raw(link('https://github.com/nmrugg/stockfish.js', 'Stockfish.js')), engine: raw(link('https://stockfishchess.org', 'Stockfish')), license: raw(link('vendor/stockfish.LICENSE.txt', 'GPL 3.0')), source: raw(link('https://github.com/nmrugg/stockfish.js', 'nmrugg/stockfish.js')) })}</li>
+      <li>${html('about.apis', { lichess: raw(link('https://lichess.org/api', t('about.lichessApi'))), chesscom: raw(link('https://www.chess.com/news/view/published-data-api', t('about.chesscomApi'))) })}</li>
+      <li>${html('about.openingNames', { openings: raw(link('https://github.com/lichess-org/chess-openings', 'lichess-org/chess-openings')) })}</li>
+      <li>${html('about.pieces', { artist: raw(link('https://commons.wikimedia.org/wiki/User:Cburnett', 'Colin M.L. Burnett')), license: raw(link('https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 3.0')) })}</li>
+      <li>${html('about.libraries', { chess: raw(link('https://github.com/jhlywa/chess.js', 'chess.js')), force: raw(link('https://d3js.org/d3-force', 'd3-force')) })}</li>
     </ul>
-    <h3>Source code</h3>
-    <p>${link('https://github.com/joshuadam/chess-visualization', 'joshuadam/chess-visualization')} on GitHub, MIT license.</p>
-    <p>This is an independent project. It is not affiliated with or endorsed by Lichess or Chess.com.</p>`
+    <h3>${escape(t('about.sourceCode'))}</h3>
+    <p>${html('about.repository', { repository: raw(link('https://github.com/joshuadam/chess-visualization', 'joshuadam/chess-visualization')) })}</p>
+    <p>${escape(t('about.independent'))}</p>`
 }

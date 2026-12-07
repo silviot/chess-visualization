@@ -1,8 +1,9 @@
+import { t } from './i18n.js'
+
 export const startFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 
 export const $ = id => document.getElementById(id)
-export const number = n => n.toLocaleString('en-US')
-export const percent = (n, total) => `${total ? Math.round((n / total) * 100) : 0}%`
+export { number, percent } from './i18n.js'
 export const keyOf = fen => fen.split(' ', 4).join(' ')
 export const escape = text => String(text).replace(/[&<>"]/g, c => `&${{ '&': 'amp', '<': 'lt', '>': 'gt', '"': 'quot' }[c]};`)
 export const link = (url, text) => `<a href="${escape(url)}" target="_blank" rel="noopener">${escape(text)}</a>`
@@ -40,10 +41,10 @@ export function setupTheme(button, params) {
   const apply = () => {
     const dark = setting === 'dark' || (setting === 'system' && systemDark.matches)
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-    const name = setting[0].toUpperCase() + setting.slice(1)
+    const name = t(`theme.${setting}`)
     button.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${themeIcons[setting]}</svg>`
-    button.title = `Theme: ${name}`
-    button.setAttribute('aria-label', `Theme: ${name}`)
+    button.title = t('theme.label', { name })
+    button.setAttribute('aria-label', t('theme.label', { name }))
     document.dispatchEvent(new Event('themechange'))
   }
 
@@ -88,7 +89,7 @@ export function placeTooltip(tip, event) {
   tip.style.top = `${y}px`
 }
 
-export function setupSearch(input, results, { candidates, choose: onChoose, empty = 'No opening with that name in the graph' }) {
+export function setupSearch(input, results, { candidates, choose: onChoose, empty = t('search.noMasterOpening') }) {
   let matches = []
   let active = 0
 
@@ -96,7 +97,7 @@ export function setupSearch(input, results, { candidates, choose: onChoose, empt
     results.innerHTML = matches.length
       ? matches.map((node, i) => `<li data-index="${i}" class="${i === active ? 'active' : ''}">
           <span class="name">${escape(node.opening)}</span><span class="pill">${escape(node.eco)}</span>
-          <span class="meta">${escape(lineText(node.line))} · ${number(node.games)} ${node.games === 1 ? 'game' : 'games'}</span>
+          <span class="meta">${escape(lineText(node.line))} · ${escape(t('count.games', { count: node.games }))}</span>
         </li>`).join('')
       : `<li class="none">${escape(empty)}</li>`
     results.hidden = false

@@ -1,3 +1,4 @@
+import { t, decimal } from './i18n.js'
 // Runs Stockfish in Web Workers. Each worker is one single-threaded engine, so several positions are analyzed at the same time
 // without SharedArrayBuffer or special server headers. Every worker keeps one CPU thread fully busy, and a browser cannot
 // lower their priority, so the number of workers is how much of the computer Stockfish takes.
@@ -44,7 +45,7 @@ export function createEngine(url, initial = defaultWorkers()) {
       slot.job?.reject(new Error('Stockfish stopped'))
       slot.job = null
       if (slots.every(other => other.dead)) {
-        failure = new Error(event.message || 'Stockfish could not start in this browser')
+        failure = new Error(event.message || t('analysis.cannotStart'))
         for (const job of queue.splice(0)) job.reject(failure)
       } else {
         dispatch()
@@ -136,11 +137,11 @@ export function winChance(cp) {
 }
 
 export const qualities = {
-  best: 'Best',
-  good: 'Good',
-  inaccuracy: 'Inaccuracy',
-  mistake: 'Mistake',
-  blunder: 'Blunder'
+  best: t('quality.best'),
+  good: t('quality.good'),
+  inaccuracy: t('quality.inaccuracy'),
+  mistake: t('quality.mistake'),
+  blunder: t('quality.blunder')
 }
 export const severity = { best: 0, good: 0, inaccuracy: 1, mistake: 2, blunder: 3 }
 
@@ -159,8 +160,8 @@ export function formatScore(cp) {
   const minus = '−'
   if (Math.abs(cp) > MATE - 1000) {
     const moves = MATE - Math.abs(cp)
-    return moves === 0 ? 'Checkmate' : `${cp < 0 ? minus : ''}#${moves}`
+    return moves === 0 ? t('analysis.checkmate') : `${cp < 0 ? minus : ''}#${moves}`
   }
-  const pawns = (cp / 100).toFixed(2)
-  return cp > 0 ? `+${pawns}` : cp < 0 ? pawns.replace('-', minus) : '0.00'
+  const pawns = decimal(cp / 100, 2)
+  return cp > 0 ? `+${pawns}` : cp < 0 ? pawns.replace('-', minus) : decimal(0, 2)
 }
