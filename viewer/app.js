@@ -1,3 +1,4 @@
+import { loadOpeningNames } from './openings.js'
 import { t, html, raw, setupI18n } from './i18n.js'
 import { Chess } from 'chess.js'
 import { createGraph } from './graph.js'
@@ -18,11 +19,16 @@ const params = new URLSearchParams(location.search)
 if (params.has('embed')) document.body.classList.add('embed')
 if (params.get('legend') === 'off') document.body.classList.add('no-legend')
 
-const data = await (await fetch('data/graph.json')).json()
+const [data, openingName] = await Promise.all([
+  fetch('data/graph.json').then(response => response.json()),
+  loadOpeningNames()
+])
 const nodes = data.nodes
 const edges = data.links.map(([source, target, games, san]) => ({ source: nodes[source], target: nodes[target], games, san }))
 const byKey = new Map()
 for (const node of nodes) {
+  node.openingOriginal = node.opening
+  node.opening = openingName(node.openingOriginal)
   node.parent = node.parent >= 0 ? nodes[node.parent] : null
   node.family = families[node.eco[0]] ? node.eco[0] : ''
   node.label = node.depth ? label(node.depth, node.line.at(-1)) : t('common.start')
@@ -145,7 +151,7 @@ function update(moves) {
 
 function render() {
   const node = state.node
-  const [eco, name] = node?.opening ? [node.eco, node.opening] : state.opening ?? ['', '']
+  const [eco, name] = node?.opening ? [node.eco, node.opening] : state.opening ? [state.opening[0], openingName(state.opening[1])] : ['', '']
   $('title').textContent = name || t('common.startingPosition')
   $('title').title = name
   $('eco').hidden = !eco

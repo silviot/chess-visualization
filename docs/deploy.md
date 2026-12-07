@@ -46,6 +46,7 @@ fs.writeFileSync('site/deployment.json', JSON.stringify({
   commit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
   deployedAt: new Date().toISOString(),
   languages: ['en', 'it', 'fr', 'es', 'de'],
+  openingNames: Object.keys(JSON.parse(fs.readFileSync('site/opening-names/it.json', 'utf8'))).length,
   positions: meta.positions,
   games: meta.games
 }, null, 2) + '\n')
@@ -71,6 +72,7 @@ Use the public URL printed by pgs.sh. Check `deployment.json` against the pushed
 - The main graph and `data/graph.json` (5,000 positions for the master dataset).
 - Both pages in all five languages, including `?lang=it`, `?lang=fr`, `?lang=es` and `?lang=de`.
 - Language switching, position hashes and navigation between pages.
+- Localized opening names on both pages; searches using local names, original English names, ECO codes and accent-free spelling.
 - PGN import, Stockfish analysis and the `.wasm` response.
 - The populated sidebar at desktop and mobile widths, not just the empty import screen.
 - The About dialog, attribution and vendor license files.

@@ -1,3 +1,4 @@
+import { loadOpeningNames } from './openings.js'
 import { t, html, raw, decimal, list as formatList, setupI18n } from './i18n.js'
 import { Chess } from 'chess.js'
 import { createGraph } from './graph.js'
@@ -41,9 +42,10 @@ const firstGames = 6
 
 const params = new URLSearchParams(location.search)
 setupTheme($('theme'), params)
-const [openings, evals] = await Promise.all([
+const [openings, evals, openingName] = await Promise.all([
   fetch('data/openings.json').then(response => (response.ok ? response.json() : {})).catch(() => ({})),
-  store.loadEvals()
+  store.loadEvals(),
+  loadOpeningNames()
 ])
 
 const chess = new Chess()
@@ -135,7 +137,7 @@ function start(session, { side = null, moves = [] } = {}) {
   state.session = session
   const { plies, depth } = session.settings
   analysis.depth = depth
-  state.trees = Object.fromEntries(sides.map(side => [side, buildRepertoire(session.games, { color: colorOf[side], plies, openings })]))
+  state.trees = Object.fromEntries(sides.map(side => [side, buildRepertoire(session.games, { color: colorOf[side], plies, openings, openingName })]))
   document.body.classList.remove('no-games')
   for (const side of sides) $(`count-${side}`).textContent = number(state.trees[side].games.length)
   const names = [...new Set(session.games.map(game => game.player))]
@@ -478,7 +480,8 @@ function update(moves) {
 
 function render() {
   const node = state.node
-  const [eco, name] = state.opening ?? ['', '']
+  const [eco, original] = state.opening ?? ['', '']
+  const name = openingName(original)
   $('title').textContent = name || t('common.startingPosition')
   $('title').title = name
   $('eco').hidden = !eco

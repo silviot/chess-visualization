@@ -11,7 +11,7 @@ import { keyOf, label } from './ui.js'
 // where the player made the move, so a move with mine 0 was only ever played by the opponents.
 // parent and via (the edge from the parent) make a tree for the layout:
 // every position hangs from the position it is reached from most often, by the fewest moves.
-export function buildRepertoire(games, { color = null, plies, openings }) {
+export function buildRepertoire(games, { color = null, plies, openings, openingName = name => name }) {
   const chess = new Chess()
   const root = createNode(chess.fen(), 0)
   const nodes = [root]
@@ -87,7 +87,8 @@ export function buildRepertoire(games, { color = null, plies, openings }) {
   for (const node of order) {
     const named = openings[node.key]
     node.named = !!named
-    ;[node.eco, node.opening] = named ?? (node.parent ? [node.parent.eco, node.parent.opening] : ['', ''])
+    ;[node.eco, node.openingOriginal] = named ?? (node.parent ? [node.parent.eco, node.parent.openingOriginal] : ['', ''])
+    node.opening = openingName(node.openingOriginal)
     node.label = node.depth ? label(node.depth, node.line.at(-1)) : t('common.start')
     node.out.sort((a, b) => b.games - a.games)
     node.in.sort((a, b) => b.games - a.games)

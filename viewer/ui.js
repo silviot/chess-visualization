@@ -1,3 +1,4 @@
+import { openingMatches } from './openings.js'
 import { t } from './i18n.js'
 
 export const startFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
@@ -116,7 +117,7 @@ export function setupSearch(input, results, { candidates, choose: onChoose, empt
       results.hidden = true
       return
     }
-    matches = candidates().filter(node => node.opening.toLowerCase().includes(query) || node.eco.toLowerCase() === query).slice(0, 10)
+    matches = candidates().filter(node => openingMatches(node, query)).slice(0, 10)
     active = 0
     show()
   })

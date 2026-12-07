@@ -46,7 +46,7 @@ For example `https://chess-visualization.joshuadam.com/?embed&theme=dark#e4,c5`.
 
 The viewer is available in **English, Italian, French, Spanish and German**. Choose a language in the header or use `?lang=en`, `?lang=it`, `?lang=fr`, `?lang=es` or `?lang=de` on either page (for example `/?lang=fr` or `/games.html?lang=de`). The browser language is detected automatically and explicit choices are remembered.
 
-See [the internationalization guide](docs/i18n.md) for locale selection, adding languages, message conventions and tests (`npm test`). Opening names and standard chess notation remain as supplied by the source data.
+See [the internationalization guide](docs/i18n.md) for locale selection, adding languages, message conventions and tests (`npm test`). Opening names are also localized, while ECO codes and standard chess notation stay unchanged. Search accepts both the translated and original English names, including accent-free queries. See [the opening-names guide](docs/opening-names.md) for catalog generation and terminology.
 
 ## Make a graph from PGN files
 

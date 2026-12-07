@@ -1,0 +1,63 @@
+en	it	fr	es	de
+Center	del centro	du centre	del centro	Zentrums
+Wing	d’ala	de l’aile	de flanco	Flügel
+Bishop	dell’alfiere	du fou	del alfil	Läufer
+Bishop's	dell’alfiere	du fou	del alfil	Läufer
+Knight	del cavallo	du cavalier	del caballo	Springer
+Knights	dei cavalli	des cavaliers	de los caballos	Springer
+King	del re	du roi	del rey	Königs
+King's	di re	du roi	de rey	Königs
+Queen	della donna	de la dame	de la dama	Damen
+Queen's	di donna	de la dame	de dama	Damen
+Pawn	del pedone	du pion	del peón	Bauern
+Kingside	dell’ala di re	de l’aile roi	del flanco de rey	Königsflügel
+Queenside	dell’ala di donna	de l’aile dame	del flanco de dama	Damenflügel
+Four Knights	dei quattro cavalli	des quatre cavaliers	de los cuatro caballos	Vierspringer
+Three Knights	dei tre cavalli	des trois cavaliers	de los tres caballos	Dreispringer
+Two Knights	dei due cavalli	des deux cavaliers	de los dos caballos	Zweispringer
+Four Pawns	dei quattro pedoni	des quatre pions	de los cuatro peones	Vierbauern
+Three Pawns	dei tre pedoni	des trois pions	de los tres peones	Dreibauern
+Three Pawn	dei tre pedoni	des trois pions	de los tres peones	Dreibauern
+Two Pawns	dei due pedoni	des deux pions	de los dos peones	Zweibauern
+Six Pawns	dei sei pedoni	des six pions	de los seis peones	Sechsbauern
+King's Indian	est-indiano|est-indiana	est-indien|est-indienne	indio de rey|india de rey	königsindisch
+Queen's Indian	ovest-indiano|ovest-indiana	ouest-indien|ouest-indienne	indio de dama|india de dama	damenindisch
+East Indian	est-indiano|est-indiana	est-indien|est-indienne	indio de rey|india de rey	ostindisch
+West Indian	ovest-indiano|ovest-indiana	ouest-indien|ouest-indienne	indio de dama|india de dama	westindisch
+Slav Indian	indo-slavo|indo-slava	indo-slave	indio eslavo|india eslava	slawisch-indisch
+Anglo-Indian	anglo-indiano|anglo-indiana	anglo-indien|anglo-indienne	angloindio|angloindia	angloindisch
+Anglo-Dutch	anglo-olandese	anglo-hollandais|anglo-hollandaise	angloholandés|angloholandesa	anglo-holländisch
+Anglo-Slav	anglo-slavo|anglo-slava	anglo-slave	angloeslavo|angloeslava	anglo-slawisch
+Anglo-Scandinavian	anglo-scandinavo|anglo-scandinava	anglo-scandinave	angloescandinavo|angloescandinava	anglo-skandinavisch
+Anglo-Lithuanian	anglo-lituano|anglo-lituana	anglo-lituanien|anglo-lituanienne	anglolituano|anglolituana	anglo-litauisch
+Franco-Sicilian	franco-siciliano|franco-siciliana	franco-sicilien|franco-sicilienne	francosiciliano|francosiciliana	franko-sizilianisch
+Czech-Indian	ceco-indiano|ceco-indiana	tchéco-indien|tchéco-indienne	checoindio|checoindia	tschechisch-indisch
+Hedgehog	del riccio	du hérisson	del erizo	Igel
+Hippopotamus	dell’ippopotamo	de l’hippopotame	del hipopótamo	Hippopotamus
+Poisoned Pawn	del pedone avvelenato	du pion empoisonné	del peón envenenado	Vergifteter-Bauer
+Dragon	del dragone	du dragon	del dragón	Drachen
+Pterodactyl	dello pterodattilo	du ptérodactyle	del pterodáctilo	Pterodaktylus
+Endgame	di finale	de finale	de final	Endspiel
+Flank	di fianco	de flanc	de flanco	Flanken
+Pin	dell’inchiodatura	du clouage	de la clavada	Fesselungs
+Retreat	di ritirata	de retraite	de retirada	Rückzugs
+Development	di sviluppo	de développement	de desarrollo	Entwicklungs
+Castling	dell’arrocco	du roque	del enroque	Rochade
+Bishop Check	dello scacco d’alfiere	de l’échec du fou	del jaque de alfil	Läuferschach
+Bishop Sacrifice	del sacrificio di alfiere	du sacrifice de fou	del sacrificio de alfil	Läuferopfer
+Knight Sacrifice	del sacrificio di cavallo	du sacrifice de cavalier	del sacrificio de caballo	Springeropfer
+King Walk	della passeggiata del re	de la promenade du roi	del paseo del rey	Königswanderungs
+King March	della marcia del re	de la marche du roi	de la marcha del rey	Königsmarsch
+Pawn Return	della restituzione del pedone	de la restitution du pion	de la devolución del peón	Bauernrückgabe
+Pawn Push	della spinta di pedone	de la poussée du pion	del avance del peón	Bauernvorstoß
+Pawn Grab	della cattura del pedone	de la prise du pion	de la captura del peón	Bauernraub
+Pawn Center	del centro di pedoni	du centre de pions	del centro de peones	Bauernzentrums
+Central Storming	dell’assalto centrale	de l’assaut central	del asalto central	Zentrumssturm
+Center Holding	del controllo del centro	du maintien du centre	del control del centro	Zentrumskontroll
+Big Center	del grande centro	du grand centre	del gran centro	Großes-Zentrum
+Small Center	del piccolo centro	du petit centre	del pequeño centro	Kleines-Zentrum
+Gambit	di gambetto	du gambit	de gambito	Gambit
+Fully Accepted	completamente accettato|completamente accettata	entièrement accepté|entièrement acceptée	totalmente aceptado|totalmente aceptada	vollständig angenommen
+Neo-Classical	neoclassico|neoclassica	néo-classique	neoclásico|neoclásica	neoklassisch
+Neo-Modern	neomoderno|neomoderna	néo-moderne	neomoderno|neomoderna	neumodern
+Neo-Catalan	neocatalano|neocatalana	néo-catalan|néo-catalane	neocatalán|neocatalana	neukatalanisch
