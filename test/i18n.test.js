@@ -3,12 +3,13 @@ import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import { createI18n, detectLocale, resolveLocale, locales, raw, translatePage } from '../viewer/i18n.js'
 import english from '../viewer/locales/en.js'
+import italian from '../viewer/locales/it.js'
 import { parsePgn, gamesOf } from '../viewer/pgn.js'
 import { buildRepertoire } from '../viewer/repertoire.js'
 import { formatScore, judge, MATE } from '../viewer/engine.js'
 import { fetchLichess, fetchChessCom, ImportError } from '../viewer/sources.js'
 
-// Synthetic messages test a second locale without shipping a translation.
+// Synthetic messages exercise reordering and additional plural categories.
 const catalogs = {
   ...locales,
   xx: { name: 'Test', format: 'de-DE', messages: { 'count.games': { one: 'ONE {count}', other: 'OTHER {count}' }, 'common.after': '{moves} BEFORE' } },
@@ -20,7 +21,8 @@ const xx = createI18n('xx', catalogs)
 test('locale resolution handles regions, case and unsupported languages', () => {
   assert.equal(resolveLocale('EN_us'), 'en')
   assert.equal(resolveLocale('xx-XX', catalogs), 'xx')
-  assert.equal(resolveLocale('it-IT'), null)
+  assert.equal(resolveLocale('it-IT'), 'it')
+  assert.equal(resolveLocale('fr-FR'), null)
   assert.equal(resolveLocale(null), null)
   assert.equal(createI18n('unknown').locale, 'en')
 })
@@ -30,7 +32,8 @@ test('language priority is URL, saved preference, browser, then English', () => 
   assert.equal(detectLocale({ search: '?lang=en', storage, languages: ['yy'] }, catalogs), 'en')
   assert.equal(detectLocale({ search: '?lang=invalid', storage, languages: ['yy'] }, catalogs), 'xx')
   assert.equal(detectLocale({ languages: ['unsupported', 'xx-XX', 'en'] }, catalogs), 'xx')
-  assert.equal(detectLocale({ languages: ['it-IT'] }), 'en')
+  assert.equal(detectLocale({ languages: ['it-IT'] }), 'it')
+  assert.equal(detectLocale({ languages: ['fr-FR'] }), 'en')
   assert.equal(detectLocale({ storage: { getItem() { throw new Error('Storage disabled') } }, languages: ['xx'] }, catalogs), 'xx')
   assert.equal(detectLocale(), 'en')
 })
@@ -158,4 +161,41 @@ test('API errors are translated messages and retain import recovery metadata', a
   t.mock.method(globalThis, 'fetch', async () => ({ status: 404, ok: false }))
   await assert.rejects(fetchLichess('Tester', { max: 25, speeds: ['blitz'] }), error => error instanceof ImportError && error.message === 'Lichess has no player called “Tester”.' && error.file === false)
   await assert.rejects(fetchChessCom('Tester', { max: 25, speeds: ['blitz'] }), error => error instanceof ImportError && error.message === 'Chess.com has no player called “Tester”.')
+})
+
+
+test('Italian catalog is complete and preserves all named parameters', () => {
+  assert.deepEqual(Object.keys(italian).sort(), Object.keys(english).sort())
+  const parameters = text => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map(match => match[1]))].sort()
+  for (const [key, source] of Object.entries(english)) {
+    const translated = italian[key]
+    if (typeof source === 'string') {
+      assert.equal(typeof translated, 'string', key)
+      assert.deepEqual(parameters(translated), parameters(source), key)
+    } else {
+      for (const [form, text] of Object.entries(source)) {
+        assert.equal(typeof translated[form], 'string', `${key}.${form}`)
+        assert.deepEqual(parameters(translated[form]), parameters(text), `${key}.${form}`)
+      }
+    }
+  }
+})
+
+test('Italian messages, plurals, formats and explicit selection work', () => {
+  const it = createI18n('it-IT')
+  assert.equal(it.locale, 'it')
+  assert.equal(it.t('common.startingPosition'), 'Posizione iniziale')
+  assert.equal(it.t('count.games', { count: 0 }), '0 partite')
+  assert.equal(it.t('count.games', { count: 1 }), '1 partita')
+  assert.equal(it.t('count.games', { count: 2 }), '2 partite')
+  assert.equal(it.t('quality.blunder'), 'Errore grave')
+  assert.equal(it.t('import.partial', { count: 1 }), 'Importa la partita letta finora')
+  assert.equal(it.t('import.partial', { count: 2 }), 'Importa le 2 partite lette finora')
+  assert.equal(it.number(12345), '12.345')
+  assert.equal(it.decimal(1.25, 2), '1,25')
+  assert.equal(it.date(new Date('2026-12-01T00:00:00Z'), { month: 'long', year: 'numeric', timeZone: 'UTC' }), 'dicembre 2026')
+  assert.equal(it.list(['imprecisioni', 'errori', 'errori gravi']), 'imprecisioni, errori o errori gravi')
+  assert.equal(it.html('analysis.bestMove', { move: '<img>' }), 'Mossa migliore <b>&lt;img&gt;</b>')
+  assert.equal(detectLocale({ search: '?lang=it', languages: ['en'] }), 'it')
+  assert.equal(detectLocale({ search: '?lang=en', languages: ['it-IT'] }), 'en')
 })

@@ -136,6 +136,7 @@ button { font: inherit; color: inherit; }
 .search { position: relative; margin-left: auto; width: min(320px, 40vw); }
 .actions { display: flex; align-items: center; gap: 8px; }
 .btn-icon svg.filled { fill: currentColor; stroke: none; }
+.language-select { font: inherit; }
 
 .dialog {
   width: min(520px, calc(100vw - 32px));
@@ -600,6 +601,9 @@ i.dot { display: inline-block; flex: none; width: 8px; height: 8px; margin-right
 .dialog-foot .spacer { flex: 1; }
 
 @media (max-width: 900px) {
+  .topbar { flex-wrap: wrap; padding: 8px 16px; }
+  .search { order: 3; width: 100%; }
+  .actions { margin-left: auto; max-width: 100%; flex-wrap: wrap; justify-content: flex-end; }
   body { overflow: auto; height: auto; }
   .layout { flex-direction: column; }
   .stage { flex: none; height: 62vh; }
