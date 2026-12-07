@@ -48,11 +48,11 @@ export async function fetchLichess(username, { max, speeds: chosen, signal, onPr
         count++
         from = at + 1
       }
-      onProgress?.(t('import.fetching', { count: number(count), max: number(max) }))
+      onProgress?.(t('import.fetching', { count, max }))
     }
   } catch (error) {
     if (error.name === 'AbortError') throw error
-    throw new ImportError(t('import.connectionBroke', { count: number(count) }))
+    throw new ImportError(t('import.connectionBroke', { count }))
   }
   return text + decoder.decode()
 }
@@ -69,7 +69,7 @@ export async function fetchChessCom(username, { max, speeds: chosen, signal, onP
   for (const url of [...archives].reverse()) {
     const [year, month] = url.split('/').slice(-2)
     const when = date(new Date(Date.UTC(Number(year), Number(month) - 1)), { month: 'long', year: 'numeric', timeZone: 'UTC' })
-    onProgress?.(t('import.readingMonth', { when, count: number(pgns.length), max: number(max) }))
+    onProgress?.(t('import.readingMonth', { when, count: pgns.length, max }))
     let games
     try {
       const archive = await chessCom(url, { signal, onProgress })
@@ -77,7 +77,7 @@ export async function fetchChessCom(username, { max, speeds: chosen, signal, onP
       games = (await archive.json()).games ?? []
     } catch (error) {
       if (error.name === 'AbortError' || !pgns.length) throw error
-      throw new ImportError(t('import.monthFailed', { when, count: number(pgns.length), max: number(max) }), {
+      throw new ImportError(t('import.monthFailed', { when, count: pgns.length, max }), {
         partial: { text: pgns.join('\n\n'), count: pgns.length }
       })
     }

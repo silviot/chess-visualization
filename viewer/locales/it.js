@@ -2,7 +2,7 @@
 export default {
   "about.lichessApi": "API di Lichess",
   "about.chesscomApi": "API dei dati pubblici di Chess.com",
-  "about.apis": "Partite dalle {lichess} e dalle {chesscom}",
+  "about.apis": "Partite dall’{lichess} e dall’{chesscom}",
   "about.credits": "Riconoscimenti",
   "about.explore": "Fai clic su una posizione per vedere la scacchiera, i risultati e le mosse successive, oppure gioca direttamente sulla scacchiera.",
   "about.gamesSource": "Fonte delle partite: {source}{sourceNote}",
@@ -21,24 +21,33 @@ export default {
   "about.yourGames": "Per visualizzare le tue partite come grafo, con Stockfish che valuta ogni mossa, apri <a href=\"games.html\">Le tue partite</a>.",
   "analysis.bestMove": "Mossa migliore <b>{move}</b>",
   "analysis.bestShort": "migliore: {move}",
-  "analysis.bestWas": "la migliore era {move}",
+  "analysis.bestWas": "la mossa migliore era {move}",
   "analysis.cannotStart": "Impossibile avviare Stockfish in questo browser",
   "analysis.checking": "Stockfish sta ancora analizzando le tue mosse…",
   "analysis.checkmate": "Scacco matto",
-  "analysis.complete": "{count} posizioni analizzate · profondità {depth}",
+  "analysis.complete": {
+    "one": "{count} posizione analizzata · profondità {depth}",
+    "other": "{count} posizioni analizzate · profondità {depth}"
+  },
   "analysis.depth": "profondità {depth}",
   "analysis.depthLabel": "Profondità di Stockfish",
   "analysis.failed": "Impossibile eseguire Stockfish: {error}",
   "analysis.fast": "{depth}, rapida",
   "analysis.judgedProgress": "Finora Stockfish ha valutato {done} delle tue {total} mosse.",
-  "analysis.losesPawns": "perde {pawns} pedoni",
+  "analysis.losesPawns": {
+    "one": "perde {pawns} pedone",
+    "other": "perde {pawns} pedoni"
+  },
   "analysis.normal": "{depth}, normale",
   "analysis.notAnalyzed": "Non ancora analizzata",
   "analysis.notJudged": "Stockfish non è disponibile, quindi le tue mosse non vengono valutate.",
   "analysis.notPlayed": "Non ancora giocata",
   "analysis.pause": "Metti Stockfish in pausa",
   "analysis.paused": "In pausa",
-  "analysis.progress": "{engine} · {done} posizioni su {total}",
+  "analysis.progress": {
+    "one": "{engine} · {done} posizione su {total}",
+    "other": "{engine} · {done} posizioni su {total}"
+  },
   "analysis.resume": "Riprendi Stockfish",
   "analysis.suggestedHint": "La scelta di Stockfish, mai giocata nelle tue partite",
   "analysis.thorough": "{depth}, approfondita",
@@ -91,12 +100,13 @@ export default {
     "one": "{count} mossa",
     "other": "{count} mosse"
   },
-  "families.A": "Aperture laterali",
+  "families.A": "Aperture di fianco",
   "families.B": "Giochi semiaperti",
   "families.C": "Giochi aperti e difesa francese",
   "families.D": "Giochi chiusi",
   "families.E": "Difese indiane",
   "games.backForMoves": "Torna a una posizione delle tue partite per vederne le mosse.",
+  "games.black": "Nero",
   "games.colorLabel": "Il tuo colore",
   "games.colorMistakeRate": "Un errore grave in apertura nel <b>{blunder}</b> delle tue partite con il {color}, un errore o peggio nel <b>{mistake}</b>.",
   "games.emptyDescription": "Importa le tue partite da Lichess, Chess.com o da un file PGN. Ogni posizione raggiunta diventa un nodo e ogni mossa un arco. Stockfish valuta le tue mosse direttamente nel browser.",
@@ -105,13 +115,25 @@ export default {
   "games.firstMoves": "prime {count} mosse",
   "games.graphLabel": "Grafo delle tue posizioni",
   "games.hideOnce": "Nascondi le posizioni raggiunte una sola volta",
-  "games.hideOnceHint": "Nasconde {hidden} posizioni su {total} nel grafo. Il pannello laterale continua a mostrarle.",
+  "games.hideOnceHint": {
+    "one": "Nasconde {hidden} posizione su {total} nel grafo. Il pannello laterale continua a mostrarla.",
+    "other": "Nasconde {hidden} posizioni su {total} nel grafo. Il pannello laterale continua a mostrarle."
+  },
   "games.mistakeFiltersLabel": "Mostra nell’elenco",
   "games.mistakeRate": "Un errore grave in apertura nel <b>{blunder}</b> delle tue partite, un errore o peggio nel <b>{mistake}</b>.",
   "games.mistakesTitle": "I tuoi errori più frequenti",
-  "games.moreGames": "e altre {count}",
-  "games.moreNames": "{names} e altri {count}",
-  "games.moveShare": "{count} mosse su {total}",
+  "games.moreGames": {
+    "one": "e un’altra",
+    "other": "e altre {count}"
+  },
+  "games.moreNames": {
+    "one": "{names} e un altro",
+    "other": "{names} e altri {count}"
+  },
+  "games.moveShare": {
+    "one": "{count} mossa su {total}",
+    "other": "{count} mosse su {total}"
+  },
   "games.movesTitle": "Le tue mosse",
   "games.noColorDescription": "In nessuna delle partite importate hai giocato con il {color}.",
   "games.noColorMistakes": "Nelle prime {moves} mosse con il {color} non ci sono {qualities}.",
@@ -119,31 +141,44 @@ export default {
   "games.noMistakes": "Nelle prime {moves} mosse non ci sono {qualities}.",
   "games.noNext": "Le tue partite si fermano qui oppure proseguono oltre il numero di mosse per partita che hai scelto.",
   "games.noPrevious": "Nessuna posizione precedente delle tue partite conduce qui.",
-  "games.notInGames": "Non presente nelle tue partite",
+  "games.notInGames": "Non nelle tue partite",
   "games.openGame": "Apri la partita",
   "games.opponentMove": "Mossa dell’avversario",
   "games.opponentsMovesCaption": "mosse degli avversari",
   "games.positionMissing": "Nessuna delle tue partite ha raggiunto questa posizione.",
   "games.previewMove": "<b>{move}</b> dopo {previous}",
   "games.resultsTitle": "I tuoi risultati",
-  "games.sharedMove": "l’hai giocata in {played} partite su {total}",
-  "games.sharedMovesCaption": "tue mosse e degli avversari",
+  "games.sharedMove": {
+    "one": "l’hai giocata in {played} partita su {total}",
+    "other": "l’hai giocata in {played} partite su {total}"
+  },
+  "games.sharedMovesCaption": "tue e degli avversari",
   "games.showAll": "Mostra tutte le tue partite",
   "games.summary": "{names} · {games}",
   "games.tooltipResults": "{games} · Vinte {won} · Patte {drawn} · Perse {lost}",
   "games.versus": "contro {name}",
+  "games.white": "Bianco",
   "games.yourMovesCaption": "tue mosse",
-  "help.chesscomExport": "<b>Chess.com</b>: apri il tuo archivio di partite su <a href=\"https://www.chess.com/games/archive\" target=\"_blank\" rel=\"noopener\">chess.com/games/archive</a>, seleziona le partite e fai clic su Download.",
+  "help.chesscomExport": "<b>Chess.com</b>: apri il tuo archivio di partite su <a href=\"https://www.chess.com/games/archive\" target=\"_blank\" rel=\"noopener\">chess.com/games/archive</a>, seleziona le partite e fai clic su Scarica.",
   "help.exportTitle": "Come esportare le tue partite",
   "help.lichessExport": "<b>Lichess</b>: apri <code>https://lichess.org/api/games/user/&lt;il tuo nome&gt;</code> nel browser. Verrà scaricato un unico file PGN con tutte le tue partite.",
-  "help.otherPgn": "Puoi usare anche qualsiasi altro file PGN, ad esempio da un programma di scacchi o da un torneo dal vivo.",
+  "help.otherPgn": "Puoi usare anche qualsiasi altro file PGN, ad esempio da un programma di scacchi o da un torneo a tavolino.",
   "import.apply": "Applica alle partite attuali",
   "import.chesscomNote": "Chess.com archivia le partite per mese. I mesi vengono letti a partire dal più recente, fino a raccogliere abbastanza partite.",
   "import.choosePgn": "Scegli un file PGN o incolla le tue partite prima di continuare.",
   "import.chooseSpeed": "Scegli almeno una cadenza di gioco.",
-  "import.connectionBroke": "La connessione a Lichess si è interrotta dopo {count} partite. Riprova oppure importa un file PGN.",
-  "import.detectedGames": "{files}{count} partite.",
-  "import.detectedPlayerGames": "{files}{count} partite, {name} gioca in {played}.",
+  "import.connectionBroke": {
+    "one": "La connessione a Lichess si è interrotta dopo {count} partita. Riprova oppure importa un file PGN.",
+    "other": "La connessione a Lichess si è interrotta dopo {count} partite. Riprova oppure importa un file PGN."
+  },
+  "import.detectedGames": {
+    "one": "{files}{count} partita.",
+    "other": "{files}{count} partite."
+  },
+  "import.detectedPlayerGames": {
+    "one": "{files}{count} partita, {name} gioca in {played}.",
+    "other": "{files}{count} partite, {name} gioca in {played}."
+  },
   "import.dropFiles": "<b>Scegli i file PGN</b> oppure trascinali qui",
   "import.enterPlayer": "Inserisci il tuo nome così come appare nelle partite.",
   "import.enterUsername": "Inserisci il tuo nome utente.",
@@ -156,12 +191,18 @@ export default {
   "import.httpError": "{site} ha risposto con l’errore {status}. Riprova più tardi oppure importa un file PGN.",
   "import.keepGames": "Mantieni le partite già importate",
   "import.lastGames": "Ultime {count}",
-  "import.lichessNote": "Legge le tue partite più recenti dalle API di Lichess, circa 20 partite al secondo.",
-  "import.monthFailed": "Chess.com ha smesso di rispondere durante la lettura di {when}, dopo {count} partite su {max}. Attendi un minuto e riprova.",
+  "import.lichessNote": "Legge le tue partite più recenti dall’API di Lichess, circa 20 partite al secondo.",
+  "import.monthFailed": {
+    "one": "Chess.com ha smesso di rispondere durante la lettura di {when}, dopo {count} partita su {max}. Attendi un minuto e riprova.",
+    "other": "Chess.com ha smesso di rispondere durante la lettura di {when}, dopo {count} partite su {max}. Attendi un minuto e riprova."
+  },
   "import.movesPerGame": "Mosse per partita",
   "import.networkError": "Impossibile leggere le tue partite da {site}. Controlla la connessione e riprova oppure scarica le partite da {site} e importa il file PGN.",
   "import.noGames": "Nessuna partita trovata. Prova altre cadenze di gioco.",
-  "import.noStandardGames": "Nessuna delle {count} partite è una partita di scacchi standard giocata da {name}.",
+  "import.noStandardGames": {
+    "one": "Questa partita non è una partita di scacchi standard giocata da {name}.",
+    "other": "Nessuna delle {count} partite è una partita di scacchi standard giocata da {name}."
+  },
   "import.open": "Importa partite",
   "import.partial": {
     "one": "Importa la partita letta finora",
@@ -174,9 +215,12 @@ export default {
   "import.playerPlaceholder": "Rilevato dalle partite",
   "import.rateLimit": "{site} sta limitando la velocità di lettura delle partite. Attendi un minuto e riprova oppure scarica le partite da {site} e importa il file PGN.",
   "import.reading": "Lettura delle partite…",
-  "import.readingMonth": "Lettura di {when} da Chess.com… {count} partite su {max}",
+  "import.readingMonth": {
+    "one": "Lettura di {when} da Chess.com… {count} partita su {max}",
+    "other": "Lettura di {when} da Chess.com… {count} partite su {max}"
+  },
   "import.retry": "Chess.com chiede di rallentare. Nuovo tentativo tra {seconds} secondi…",
-  "import.stopped": "Operazione interrotta.",
+  "import.stopped": "Importazione interrotta.",
   "import.submit": "Importa",
   "import.timeControls": "Cadenze di gioco",
   "import.title": "Importa le tue partite",
@@ -189,9 +233,9 @@ export default {
   "master.inGraph": "{count} nel grafo",
   "master.noNext": "Nessuna posizione successiva è presente nel grafo.",
   "master.noPrevious": "Nessuna posizione precedente del grafo conduce qui.",
-  "master.notInGraph": "Non presente nel grafo",
+  "master.notInGraph": "Non nel grafo",
   "master.positionMissing": "Questa posizione non è presente nel grafo.",
-  "master.summary": "{positions} posizioni · {games} partite",
+  "master.summary": "{positions} · {games}",
   "master.tooltipResults": "{games} · Bianco {white} · Patta {draw} · Nero {black}",
   "meta.gamesDescription": "Trasforma le tue partite di Lichess o Chess.com in un grafo delle tue aperture. Stockfish valuta ogni mossa nel browser.",
   "meta.gamesTitle": "Le tue partite · Aperture di scacchi",
@@ -213,6 +257,9 @@ export default {
   "quality.mistakes": "errori",
   "results.draw": "Patta",
   "results.drawn": "Patte",
+  "results.gameDrawn": "Patta",
+  "results.gameLost": "Persa",
+  "results.gameWon": "Vinta",
   "results.lost": "Perse",
   "results.title": "Risultati",
   "results.won": "Vinte",
@@ -225,9 +272,13 @@ export default {
   "speeds.classical": "Classica",
   "speeds.correspondence": "Corrispondenza",
   "speeds.daily": "Giornaliera",
-  "speeds.rapid": "Rapida",
+  "speeds.rapid": "Rapid",
   "theme.dark": "Scuro",
   "theme.label": "Tema: {name}",
   "theme.light": "Chiaro",
-  "theme.system": "Sistema"
+  "theme.system": "Sistema",
+  "count.positions": {
+    "one": "{count} posizione",
+    "other": "{count} posizioni"
+  }
 }

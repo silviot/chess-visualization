@@ -1,7 +1,7 @@
 // German interface messages. Keys and named parameters match the English catalog.
 export default {
   "about.lichessApi": "Lichess-API",
-  "about.chesscomApi": "öffentliche Daten-API von Chess.com",
+  "about.chesscomApi": "öffentlichen Daten-API von Chess.com",
   "about.apis": "Partien aus der {lichess} und der {chesscom}",
   "about.credits": "Danksagung",
   "about.explore": "Klicke auf eine Stellung, um das Brett, die Ergebnisse und die nächsten Züge zu sehen, oder spiele selbst Züge auf dem Brett.",
@@ -14,31 +14,40 @@ export default {
   "about.ownPgn": "deine eigenen PGN-Dateien",
   "about.pieces": "Schachfiguren von {artist}<span>{license}</span>",
   "about.playerGraph": "Deine Partien in einem einzigen Graphen. Jede Stellung aus den ersten Zügen deiner Partien ist ein Knoten und jeder Zug eine Kante. Unterschiedliche Zugfolgen, die dieselbe Stellung erreichen, treffen sich in einem Knoten. Die Knotengröße zeigt die Anzahl der Partien. Deine Züge fasst zusammen, wie deine eigenen Eröffnungszüge bewertet wurden. Beide zeigt alle deine Partien zusammen. Weiß und Schwarz zeigen nur die Partien, in denen du diese Farbe hattest.",
-  "about.privacy": "Alles läuft in deinem Browser. Deine Partien kommen direkt von Lichess oder Chess.com und Stockfish läuft auf deinem Computer. Standardmäßig nutzt es ein Viertel der Threads deines Prozessors. Im Feld oben rechts kannst du es pausieren oder ihm mehr oder weniger Threads zuweisen. Deine Partien werden nicht gespeichert: Beim Neuladen der Seite werden sie gelöscht. Nur die Bewertungen von Stockfish bleiben in diesem Browser gespeichert, damit bereits analysierte Stellungen sofort wieder verfügbar sind.",
+  "about.privacy": "Alles läuft in deinem Browser. Deine Partien kommen direkt von Lichess oder Chess.com und Stockfish läuft auf deinem Computer. Standardmäßig nutzt Stockfish ein Viertel der Threads deines Prozessors; im Feld oben rechts kannst du die Analyse pausieren oder mehr bzw. weniger Threads zuweisen. Deine Partien werden nicht gespeichert: Beim Neuladen der Seite werden sie gelöscht. Nur die Bewertungen von Stockfish bleiben in diesem Browser gespeichert, damit bereits analysierte Stellungen sofort wieder verfügbar sind.",
   "about.repository": "{repository} auf GitHub, MIT-Lizenz.",
   "about.sourceCode": "Quellcode",
   "about.stockfish": "{worker}, {engine} 19 mit einem kleinen neuronalen Netz, in WebAssembly<span>{license}. Der Quellcode ist unter {source} verfügbar.</span>",
   "about.yourGames": "Um deine eigenen Partien als Graphen zu sehen, in dem Stockfish jeden Zug bewertet, öffne <a href=\"games.html\">Deine Partien</a>.",
   "analysis.bestMove": "Bester Zug <b>{move}</b>",
   "analysis.bestShort": "bester Zug: {move}",
-  "analysis.bestWas": "besser war {move}",
+  "analysis.bestWas": "bester Zug war {move}",
   "analysis.cannotStart": "Stockfish konnte in diesem Browser nicht gestartet werden",
   "analysis.checking": "Stockfish analysiert noch deine Züge…",
   "analysis.checkmate": "Schachmatt",
-  "analysis.complete": "{count} Stellungen analysiert · Tiefe {depth}",
+  "analysis.complete": {
+    "one": "{count} Stellung analysiert · Tiefe {depth}",
+    "other": "{count} Stellungen analysiert · Tiefe {depth}"
+  },
   "analysis.depth": "Tiefe {depth}",
   "analysis.depthLabel": "Stockfish-Tiefe",
   "analysis.failed": "Stockfish konnte nicht ausgeführt werden: {error}",
   "analysis.fast": "{depth}, schnell",
   "analysis.judgedProgress": "Stockfish hat bisher {done} deiner {total} Züge bewertet.",
-  "analysis.losesPawns": "verliert {pawns} Bauern",
+  "analysis.losesPawns": {
+    "one": "verliert {pawns} Bauern",
+    "other": "verliert {pawns} Bauern"
+  },
   "analysis.normal": "{depth}, normal",
   "analysis.notAnalyzed": "Noch nicht analysiert",
   "analysis.notJudged": "Stockfish ist nicht verfügbar, daher werden deine Züge nicht bewertet.",
   "analysis.notPlayed": "Noch nicht gespielt",
   "analysis.pause": "Stockfish pausieren",
   "analysis.paused": "Pausiert",
-  "analysis.progress": "{engine} · {done} von {total} Stellungen",
+  "analysis.progress": {
+    "one": "{engine} · {done} von {total} Stellungen",
+    "other": "{engine} · {done} von {total} Stellungen"
+  },
   "analysis.resume": "Stockfish fortsetzen",
   "analysis.suggestedHint": "Stockfishs Wahl, in deinen Partien noch nie gespielt",
   "analysis.thorough": "{depth}, gründlich",
@@ -52,7 +61,7 @@ export default {
   "analysis.unavailable": "Stockfish ist in diesem Browser nicht verfügbar.",
   "analysis.waiting": "Warten auf Stockfish…",
   "analysis.waitingShort": "Wartet",
-  "common.about": "Über das Projekt",
+  "common.about": "Info",
   "common.after": "nach {moves}",
   "common.back": "Zurück",
   "common.backHint": "Zurück (←)",
@@ -71,7 +80,7 @@ export default {
   "common.nextMoves": "Nächste Züge",
   "common.noMoves": "Noch keine Züge",
   "common.reachedFrom": "Erreicht über",
-  "common.showAll": "Alle anzeigen ({count})",
+  "common.showAll": "Alle {count} anzeigen",
   "common.showFewer": "Weniger anzeigen",
   "common.siteName": "Schacheröffnungen",
   "common.start": "Anfang",
@@ -97,6 +106,7 @@ export default {
   "families.D": "Geschlossene Spiele",
   "families.E": "Indische Verteidigungen",
   "games.backForMoves": "Gehe zu einer Stellung aus deinen Partien zurück, um ihre Züge zu sehen.",
+  "games.black": "Schwarz",
   "games.colorLabel": "Deine Farbe",
   "games.colorMistakeRate": "Ein grober Fehler in der Eröffnung in <b>{blunder}</b> deiner Partien mit {color}, ein Fehler oder Schlimmeres in <b>{mistake}</b>.",
   "games.emptyDescription": "Importiere deine Partien von Lichess, Chess.com oder aus einer PGN-Datei. Jede erreichte Stellung wird zu einem Knoten und jeder Zug zu einer Kante. Stockfish bewertet deine Züge direkt im Browser.",
@@ -105,18 +115,30 @@ export default {
   "games.firstMoves": "erste {count} Züge",
   "games.graphLabel": "Graph deiner Stellungen",
   "games.hideOnce": "Nur einmal erreichte Stellungen ausblenden",
-  "games.hideOnceHint": "Blendet {hidden} von {total} Stellungen im Graphen aus. Die Seitenleiste zeigt sie weiterhin an.",
+  "games.hideOnceHint": {
+    "one": "Blendet {hidden} von {total} Stellungen im Graphen aus. Die Seitenleiste zeigt sie weiterhin an.",
+    "other": "Blendet {hidden} von {total} Stellungen im Graphen aus. Die Seitenleiste zeigt sie weiterhin an."
+  },
   "games.mistakeFiltersLabel": "In der Liste anzeigen",
   "games.mistakeRate": "Ein grober Fehler in der Eröffnung in <b>{blunder}</b> deiner Partien, ein Fehler oder Schlimmeres in <b>{mistake}</b>.",
   "games.mistakesTitle": "Deine häufigsten Fehler",
-  "games.moreGames": "und {count} weitere",
-  "games.moreNames": "{names} und {count} weitere",
-  "games.moveShare": "{count} von {total} Zügen",
+  "games.moreGames": {
+    "one": "und eine weitere",
+    "other": "und {count} weitere"
+  },
+  "games.moreNames": {
+    "one": "{names} und ein weiterer",
+    "other": "{names} und {count} weitere"
+  },
+  "games.moveShare": {
+    "one": "{count} von {total} Zügen",
+    "other": "{count} von {total} Zügen"
+  },
   "games.movesTitle": "Deine Züge",
   "games.noColorDescription": "In keiner der importierten Partien hast du mit {color} gespielt.",
-  "games.noColorMistakes": "In deinen ersten {moves} Zügen mit {color} gab es keine der folgenden Fehler: {qualities}.",
+  "games.noColorMistakes": "Deine ersten {moves} Züge mit {color} blieben ohne {qualities}.",
   "games.noColorTitle": "Keine Partien mit {color}",
-  "games.noMistakes": "In deinen ersten {moves} Zügen gab es keine der folgenden Fehler: {qualities}.",
+  "games.noMistakes": "Deine ersten {moves} Züge blieben ohne {qualities}.",
   "games.noNext": "Deine Partien enden hier oder gehen über die gewählte Anzahl an Zügen pro Partie hinaus.",
   "games.noPrevious": "Keine frühere Stellung aus deinen Partien führt hierher.",
   "games.notInGames": "Nicht in deinen Partien",
@@ -126,14 +148,18 @@ export default {
   "games.positionMissing": "Keine deiner Partien hat diese Stellung erreicht.",
   "games.previewMove": "<b>{move}</b> nach {previous}",
   "games.resultsTitle": "Deine Ergebnisse",
-  "games.sharedMove": "du hast ihn in {played} von {total} Partien gespielt",
-  "games.sharedMovesCaption": "deine Züge und die deiner Gegner",
+  "games.sharedMove": {
+    "one": "du hast ihn in {played} von {total} Partien gespielt",
+    "other": "du hast ihn in {played} von {total} Partien gespielt"
+  },
+  "games.sharedMovesCaption": "deine und die deiner Gegner",
   "games.showAll": "Alle deine Partien anzeigen",
   "games.summary": "{names} · {games}",
   "games.tooltipResults": "{games} · Gewonnen {won} · Remis {drawn} · Verloren {lost}",
   "games.versus": "gegen {name}",
+  "games.white": "Weiß",
   "games.yourMovesCaption": "deine Züge",
-  "help.chesscomExport": "<b>Chess.com</b>: Öffne dein Partienarchiv unter <a href=\"https://www.chess.com/games/archive\" target=\"_blank\" rel=\"noopener\">chess.com/games/archive</a>, wähle die Partien aus und klicke auf Download.",
+  "help.chesscomExport": "<b>Chess.com</b>: Öffne dein Partienarchiv unter <a href=\"https://www.chess.com/games/archive\" target=\"_blank\" rel=\"noopener\">chess.com/games/archive</a>, wähle die Partien aus und klicke auf Herunterladen.",
   "help.exportTitle": "So exportierst du deine Partien",
   "help.lichessExport": "<b>Lichess</b>: Öffne <code>https://lichess.org/api/games/user/&lt;dein Name&gt;</code> in deinem Browser. Alle deine Partien werden als eine PGN-Datei heruntergeladen.",
   "help.otherPgn": "Jede andere PGN-Datei funktioniert ebenfalls, zum Beispiel aus einem Schachprogramm oder einem Turnier am Brett.",
@@ -141,9 +167,18 @@ export default {
   "import.chesscomNote": "Chess.com archiviert Partien nach Monaten. Die Monate werden beginnend mit dem neuesten gelesen, bis genügend Partien vorliegen.",
   "import.choosePgn": "Wähle zuerst eine PGN-Datei aus oder füge deine Partien ein.",
   "import.chooseSpeed": "Wähle mindestens eine Bedenkzeit.",
-  "import.connectionBroke": "Die Verbindung zu Lichess ist nach {count} Partien abgebrochen. Versuche es erneut oder importiere eine PGN-Datei.",
-  "import.detectedGames": "{files}{count} Partien.",
-  "import.detectedPlayerGames": "{files}{count} Partien, davon {played} mit {name}.",
+  "import.connectionBroke": {
+    "one": "Die Verbindung zu Lichess ist nach {count} Partie abgebrochen. Versuche es erneut oder importiere eine PGN-Datei.",
+    "other": "Die Verbindung zu Lichess ist nach {count} Partien abgebrochen. Versuche es erneut oder importiere eine PGN-Datei."
+  },
+  "import.detectedGames": {
+    "one": "{files}{count} Partie.",
+    "other": "{files}{count} Partien."
+  },
+  "import.detectedPlayerGames": {
+    "one": "{files}{count} Partie, davon {played} mit {name}.",
+    "other": "{files}{count} Partien, davon {played} mit {name}."
+  },
   "import.dropFiles": "<b>PGN-Dateien auswählen</b> oder hier ablegen",
   "import.enterPlayer": "Gib deinen Namen so ein, wie er in den Partien steht.",
   "import.enterUsername": "Gib deinen Benutzernamen ein.",
@@ -157,11 +192,17 @@ export default {
   "import.keepGames": "Bereits importierte Partien behalten",
   "import.lastGames": "Letzte {count}",
   "import.lichessNote": "Liest deine neuesten Partien aus der Lichess-API, etwa 20 Partien pro Sekunde.",
-  "import.monthFailed": "Chess.com antwortet beim Lesen von {when} nach {count} von {max} Partien nicht mehr. Warte eine Minute und versuche es erneut.",
+  "import.monthFailed": {
+    "one": "Chess.com antwortet beim Lesen von {when} nach {count} von {max} Partien nicht mehr. Warte eine Minute und versuche es erneut.",
+    "other": "Chess.com antwortet beim Lesen von {when} nach {count} von {max} Partien nicht mehr. Warte eine Minute und versuche es erneut."
+  },
   "import.movesPerGame": "Züge pro Partie",
   "import.networkError": "Deine Partien konnten nicht von {site} gelesen werden. Prüfe deine Verbindung und versuche es erneut, oder lade deine Partien von {site} herunter und importiere die PGN-Datei.",
   "import.noGames": "Keine Partien gefunden. Versuche andere Bedenkzeiten.",
-  "import.noStandardGames": "Keine der {count} Partien ist eine Standardschachpartie von {name}.",
+  "import.noStandardGames": {
+    "one": "Diese Partie ist keine Standardschachpartie von {name}.",
+    "other": "Keine der {count} Partien ist eine Standardschachpartie von {name}."
+  },
   "import.open": "Partien importieren",
   "import.partial": {
     "one": "Die bisher gelesene Partie importieren",
@@ -174,9 +215,12 @@ export default {
   "import.playerPlaceholder": "Aus den Partien erkannt",
   "import.rateLimit": "{site} begrenzt die Lesegeschwindigkeit der Partien. Warte eine Minute und versuche es erneut, oder lade deine Partien von {site} herunter und importiere die PGN-Datei.",
   "import.reading": "Partien werden gelesen…",
-  "import.readingMonth": "{when} wird von Chess.com gelesen… {count} von {max} Partien",
+  "import.readingMonth": {
+    "one": "{when} wird von Chess.com gelesen… {count} von {max} Partien",
+    "other": "{when} wird von Chess.com gelesen… {count} von {max} Partien"
+  },
   "import.retry": "Chess.com bittet um eine Pause. Nächster Versuch in {seconds} Sekunden…",
-  "import.stopped": "Vorgang gestoppt.",
+  "import.stopped": "Import gestoppt.",
   "import.submit": "Importieren",
   "import.timeControls": "Bedenkzeiten",
   "import.title": "Deine Partien importieren",
@@ -191,7 +235,7 @@ export default {
   "master.noPrevious": "Keine frühere Stellung im Graphen führt hierher.",
   "master.notInGraph": "Nicht im Graphen",
   "master.positionMissing": "Diese Stellung ist nicht im Graphen enthalten.",
-  "master.summary": "{positions} Stellungen · {games} Partien",
+  "master.summary": "{positions} · {games}",
   "master.tooltipResults": "{games} · Weiß {white} · Remis {draw} · Schwarz {black}",
   "meta.gamesDescription": "Verwandle deine Partien von Lichess oder Chess.com in einen Graphen deiner Eröffnungen. Stockfish bewertet jeden Zug in deinem Browser.",
   "meta.gamesTitle": "Deine Partien · Schacheröffnungen",
@@ -199,7 +243,7 @@ export default {
   "nav.masterGames": "Meisterpartien",
   "nav.sourceCode": "Quellcode auf GitHub",
   "nav.yourGames": "Deine Partien",
-  "nav.yourGamesHint": "Visualisiere deine Partien mit Stockfish, das deine Züge bewertet",
+  "nav.yourGamesHint": "Visualisiere deine eigenen Partien – Stockfish bewertet deine Züge",
   "quality.best": "Bester Zug",
   "quality.blunder": "Grober Fehler",
   "quality.blunderPlural": "Grobe Fehler",
@@ -213,6 +257,9 @@ export default {
   "quality.mistakes": "Fehler",
   "results.draw": "Remis",
   "results.drawn": "Remis",
+  "results.gameDrawn": "Remis",
+  "results.gameLost": "Verloren",
+  "results.gameWon": "Gewonnen",
   "results.lost": "Verloren",
   "results.title": "Ergebnisse",
   "results.won": "Gewonnen",
@@ -229,5 +276,9 @@ export default {
   "theme.dark": "Dunkel",
   "theme.label": "Design: {name}",
   "theme.light": "Hell",
-  "theme.system": "System"
+  "theme.system": "System",
+  "count.positions": {
+    "one": "{count} Stellung",
+    "other": "{count} Stellungen"
+  }
 }

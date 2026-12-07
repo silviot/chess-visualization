@@ -25,20 +25,29 @@ export default {
   "analysis.cannotStart": "Stockfish could not start in this browser",
   "analysis.checking": "Stockfish is still checking your moves…",
   "analysis.checkmate": "Checkmate",
-  "analysis.complete": "{count} positions analyzed · depth {depth}",
+  "analysis.complete": {
+    "one": "{count} position analyzed · depth {depth}",
+    "other": "{count} positions analyzed · depth {depth}"
+  },
   "analysis.depth": "depth {depth}",
   "analysis.depthLabel": "Stockfish depth",
   "analysis.failed": "Stockfish could not run here: {error}",
   "analysis.fast": "{depth}, fast",
   "analysis.judgedProgress": "Stockfish has judged {done} of {total} of your moves so far.",
-  "analysis.losesPawns": "loses {pawns} pawns",
+  "analysis.losesPawns": {
+    "one": "loses {pawns} pawn",
+    "other": "loses {pawns} pawns"
+  },
   "analysis.normal": "{depth}, normal",
   "analysis.notAnalyzed": "Not analyzed yet",
   "analysis.notJudged": "Stockfish is not available, so your moves are not judged.",
   "analysis.notPlayed": "Not played yet",
   "analysis.pause": "Pause Stockfish",
   "analysis.paused": "Paused",
-  "analysis.progress": "{engine} · {done} of {total} positions",
+  "analysis.progress": {
+    "one": "{engine} · {done} of {total} positions",
+    "other": "{engine} · {done} of {total} positions"
+  },
   "analysis.resume": "Resume Stockfish",
   "analysis.suggestedHint": "Stockfish’s choice, not played in your games",
   "analysis.thorough": "{depth}, thorough",
@@ -97,6 +106,7 @@ export default {
   "families.D": "Closed games",
   "families.E": "Indian defences",
   "games.backForMoves": "Go back to a position in your games to see its moves.",
+  "games.black": "Black",
   "games.colorLabel": "Your color",
   "games.colorMistakeRate": "A blunder in the opening of <b>{blunder}</b> of your games as {color}, a mistake or worse in <b>{mistake}</b>.",
   "games.emptyDescription": "Import your games from Lichess, Chess.com or a PGN file. Every position you reached becomes a node and every move an edge. Stockfish judges your moves, right in your browser.",
@@ -105,13 +115,25 @@ export default {
   "games.firstMoves": "first {count} moves",
   "games.graphLabel": "Graph of your positions",
   "games.hideOnce": "Hide positions reached once",
-  "games.hideOnceHint": "Hides {hidden} of {total} positions in the graph. The side panel still shows them.",
+  "games.hideOnceHint": {
+    "one": "Hides {hidden} of {total} positions in the graph. The side panel still shows it.",
+    "other": "Hides {hidden} of {total} positions in the graph. The side panel still shows them."
+  },
   "games.mistakeFiltersLabel": "Show in the list",
   "games.mistakeRate": "A blunder in the opening of <b>{blunder}</b> of your games, a mistake or worse in <b>{mistake}</b>.",
   "games.mistakesTitle": "Your most common mistakes",
-  "games.moreGames": "and {count} more",
-  "games.moreNames": "{names} and {count} more",
-  "games.moveShare": "{count} of {total} moves",
+  "games.moreGames": {
+    "one": "and 1 more",
+    "other": "and {count} more"
+  },
+  "games.moreNames": {
+    "one": "{names} and 1 more",
+    "other": "{names} and {count} more"
+  },
+  "games.moveShare": {
+    "one": "{count} of {total} moves",
+    "other": "{count} of {total} moves"
+  },
   "games.movesTitle": "Your moves",
   "games.noColorDescription": "None of the imported games has you playing {color}.",
   "games.noColorMistakes": "No {qualities} in your first {moves} moves as {color}.",
@@ -126,12 +148,16 @@ export default {
   "games.positionMissing": "None of your games reached this position.",
   "games.previewMove": "<b>{move}</b> after {previous}",
   "games.resultsTitle": "Your results",
-  "games.sharedMove": "you played it in {played} of {total} games",
+  "games.sharedMove": {
+    "one": "you played it in {played} of {total} games",
+    "other": "you played it in {played} of {total} games"
+  },
   "games.sharedMovesCaption": "yours and your opponents’",
   "games.showAll": "Show all your games",
   "games.summary": "{names} · {games}",
   "games.tooltipResults": "{games} · Won {won} · Drawn {drawn} · Lost {lost}",
   "games.versus": "vs {name}",
+  "games.white": "White",
   "games.yourMovesCaption": "your moves",
   "help.chesscomExport": "<b>Chess.com</b>: open your game archive at <a href=\"https://www.chess.com/games/archive\" target=\"_blank\" rel=\"noopener\">chess.com/games/archive</a>, select the games and click Download.",
   "help.exportTitle": "How to export your games",
@@ -141,9 +167,18 @@ export default {
   "import.chesscomNote": "Chess.com keeps games per month. This reads the months newest first until it has enough games.",
   "import.choosePgn": "Choose a PGN file or paste your games first.",
   "import.chooseSpeed": "Choose at least one time control.",
-  "import.connectionBroke": "The connection to Lichess broke after {count} games. Try again, or import a PGN file.",
-  "import.detectedGames": "{files}{count} games.",
-  "import.detectedPlayerGames": "{files}{count} games, {name} plays in {played}.",
+  "import.connectionBroke": {
+    "one": "The connection to Lichess broke after {count} game. Try again, or import a PGN file.",
+    "other": "The connection to Lichess broke after {count} games. Try again, or import a PGN file."
+  },
+  "import.detectedGames": {
+    "one": "{files}{count} game.",
+    "other": "{files}{count} games."
+  },
+  "import.detectedPlayerGames": {
+    "one": "{files}{count} game, {name} plays in {played}.",
+    "other": "{files}{count} games, {name} plays in {played}."
+  },
   "import.dropFiles": "<b>Choose PGN files</b> or drop them here",
   "import.enterPlayer": "Enter your name as it appears in the games.",
   "import.enterUsername": "Enter your username.",
@@ -157,11 +192,17 @@ export default {
   "import.keepGames": "Keep the games that are already imported",
   "import.lastGames": "Last {count}",
   "import.lichessNote": "Reads your latest games from the Lichess API, about 20 games a second.",
-  "import.monthFailed": "Chess.com stopped answering at {when}, after {count} of {max} games. Wait a minute and try again.",
+  "import.monthFailed": {
+    "one": "Chess.com stopped answering at {when}, after {count} of {max} games. Wait a minute and try again.",
+    "other": "Chess.com stopped answering at {when}, after {count} of {max} games. Wait a minute and try again."
+  },
   "import.movesPerGame": "Moves per game",
   "import.networkError": "Could not read your games from {site}. Check your connection and try again, or download your games from {site} and import the PGN file.",
   "import.noGames": "No games found. Try other time controls.",
-  "import.noStandardGames": "None of the {count} games is a standard game played by {name}.",
+  "import.noStandardGames": {
+    "one": "This game is not a standard game played by {name}.",
+    "other": "None of the {count} games is a standard game played by {name}."
+  },
   "import.open": "Import games",
   "import.partial": {
     "one": "Import the game read so far",
@@ -174,7 +215,10 @@ export default {
   "import.playerPlaceholder": "Found from the games",
   "import.rateLimit": "{site} is limiting how fast games can be read. Wait a minute and try again, or download your games from {site} and import the PGN file.",
   "import.reading": "Reading the games…",
-  "import.readingMonth": "Reading {when} from Chess.com… {count} of {max} games",
+  "import.readingMonth": {
+    "one": "Reading {when} from Chess.com… {count} of {max} games",
+    "other": "Reading {when} from Chess.com… {count} of {max} games"
+  },
   "import.retry": "Chess.com asks to slow down. Trying again in {seconds} seconds…",
   "import.stopped": "Stopped.",
   "import.submit": "Import",
@@ -191,7 +235,7 @@ export default {
   "master.noPrevious": "No earlier position in the graph leads here.",
   "master.notInGraph": "Not in the graph",
   "master.positionMissing": "This position is not one of the positions in the graph.",
-  "master.summary": "{positions} positions · {games} games",
+  "master.summary": "{positions} · {games}",
   "master.tooltipResults": "{games} · White {white} · Draw {draw} · Black {black}",
   "meta.gamesDescription": "Turn your own Lichess or Chess.com games into a graph of your openings. Stockfish judges every move in your browser.",
   "meta.gamesTitle": "Your games · Chess openings",
@@ -213,6 +257,9 @@ export default {
   "quality.mistakes": "mistakes",
   "results.draw": "Draw",
   "results.drawn": "Drawn",
+  "results.gameDrawn": "Drawn",
+  "results.gameLost": "Lost",
+  "results.gameWon": "Won",
   "results.lost": "Lost",
   "results.title": "Results",
   "results.won": "Won",
@@ -229,5 +276,9 @@ export default {
   "theme.dark": "Dark",
   "theme.label": "Theme: {name}",
   "theme.light": "Light",
-  "theme.system": "System"
+  "theme.system": "System",
+  "count.positions": {
+    "one": "{count} position",
+    "other": "{count} positions"
+  }
 }

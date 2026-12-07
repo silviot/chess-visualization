@@ -45,7 +45,7 @@ const board = createBoard($('board'), { onMove: move => play(move) })
 setupTheme($('theme'), params)
 const graph = createGraph($('graph'), { nodes, edges }, { onPick: node => goTo(node.line), onHover: tooltip, still: params.has('still') })
 
-$('summary').textContent = t('master.summary', { positions: number(data.meta.positions), games: number(data.meta.games) })
+$('summary').textContent = t('master.summary', { positions: t('count.positions', { count: data.meta.positions }), games: t('count.games', { count: data.meta.games }) })
 renderAbout()
 $('legend').innerHTML = Object.entries(families)
   .map(([letter, name]) => `<li><span class="dot" style="background: var(--eco-${letter.toLowerCase()})"></span><b>${letter}</b>${escape(name)}</li>`)

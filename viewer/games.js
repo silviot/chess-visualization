@@ -25,7 +25,15 @@ const colors = {
 // Both holds all games. White and Black hold only the games where the player had that color.
 const sides = ['both', 'white', 'black']
 const colorOf = { both: null, white: 'w', black: 'b' }
-const titles = { both: t('common.bothColors'), white: t('common.white'), black: t('common.black') }
+const titles = { both: t('common.bothColors'), white: t('games.white'), black: t('games.black') }
+const speedNames = {
+  bullet: t('speeds.bullet'),
+  blitz: t('speeds.blitz'),
+  rapid: t('speeds.rapid'),
+  classical: t('speeds.classical'),
+  daily: t('speeds.daily'),
+  correspondence: t('speeds.correspondence')
+}
 const defaults = { plies: 20, depth: 16 }
 const firstMistakes = 8
 const plural = { inaccuracy: t('quality.inaccuracies'), mistake: t('quality.mistakes'), blunder: t('quality.blunders') }
@@ -131,7 +139,7 @@ function start(session, { side = null, moves = [] } = {}) {
   document.body.classList.remove('no-games')
   for (const side of sides) $(`count-${side}`).textContent = number(state.trees[side].games.length)
   const names = [...new Set(session.games.map(game => game.player))]
-  $('summary').textContent = t('games.summary', { names: names.length > 2 ? t('games.moreNames', { names: names.slice(0, 2).join(", "), count: number(names.length - 2) }) : names.join(", "), games: t('count.games', { count: session.games.length }) })
+  $('summary').textContent = t('games.summary', { names: names.length > 2 ? t('games.moreNames', { names: names.slice(0, 2).join(", "), count: names.length - 2 }) : names.join(", "), games: t('count.games', { count: session.games.length }) })
   showSide(side && state.trees[side].games.length ? side : 'both', moves)
   analyze()
 }
@@ -165,7 +173,7 @@ function showSide(side, moves = []) {
       visible: visibleTest()
     })
     const once = tree.nodes.filter(node => node.games === 1).length
-    $('hide-once-label').title = t('games.hideOnceHint', { hidden: number(once), total: number(tree.nodes.length) })
+    $('hide-once-label').title = t('games.hideOnceHint', { count: once, hidden: once, total: tree.nodes.length })
   } else {
     showEmpty('side')
   }
@@ -372,8 +380,8 @@ function renderProgress() {
   box.hidden = false
   const done = Math.min(analysis.done, analysis.total)
   $('progress-text').textContent = done < analysis.total
-    ? t('analysis.progress', { engine: analysis.paused ? t('analysis.paused') : "Stockfish", done: number(done), total: number(analysis.total) })
-    : t('analysis.complete', { count: number(analysis.total), depth: number(analysis.depth) })
+    ? t('analysis.progress', { engine: analysis.paused ? t('analysis.paused') : "Stockfish", count: done, done, total: analysis.total })
+    : t('analysis.complete', { count: analysis.total, depth: analysis.depth })
   $('progress-bar').style.width = `${(done / analysis.total) * 100}%`
   box.classList.toggle('done', done >= analysis.total)
 }
@@ -545,7 +553,7 @@ function renderNext(node) {
       : judgement
         ? `<span class="tag q-${judgement.quality}">${escape(qualities[judgement.quality])}</span>`
         : `<span class="tag pending">${escape(t('analysis.waitingShort'))}</span>`
-    const shared = edge.mine && edge.mine < edge.games ? t('games.sharedMove', { played: number(edge.mine), total: number(edge.games) }) : ''
+    const shared = edge.mine && edge.mine < edge.games ? t('games.sharedMove', { count: edge.mine, played: edge.mine, total: edge.games }) : ''
     const title = [judgement ? describe(edge, judgement) : edge.target.opening, shared].filter(Boolean).join(' · ')
     return `<li data-index="${i}" title="${escape(title)}">
         <span class="move">${escape(label(state.moves.length + 1, edge.san))}</span>
@@ -569,7 +577,10 @@ function renderNext(node) {
 function describe(edge, judgement) {
   const best = evals.get(edge.source.key)?.best
   const parts = [qualities[judgement.quality]]
-  if (judgement.pawns >= 0.05 && judgement.quality !== 'best') parts.push(t('analysis.losesPawns', { pawns: decimal(judgement.pawns, 1) }))
+  if (judgement.pawns >= 0.05 && judgement.quality !== 'best') {
+    const pawns = Number(judgement.pawns.toFixed(1))
+    parts.push(t('analysis.losesPawns', { count: pawns, pawns: decimal(pawns, 1) }))
+  }
   if (best && best !== edge.uci) parts.push(t('analysis.bestWas', { move: label(edge.source.depth + 1, sanOf(edge.source.fen, best)) }))
   return parts.join(' · ')
 }
@@ -606,7 +617,7 @@ function renderStats() {
   $('stats-body').innerHTML = `<div class="bar">${Object.entries(qualities).map(([quality, name]) =>
       `<span style="width: ${(counts[quality] / total) * 100}%; background: var(--q-${quality})" title="${escape(name)} · ${escape(t('count.moves', { count: counts[quality] }))}"></span>`).join('')}</div>
     <ul class="facts stats">${Object.entries(qualities).map(([quality, name]) =>
-      `<li title="${escape(t('games.moveShare', { count: number(counts[quality]), total: number(total) }))}"><i style="background: var(--q-${quality})"></i>${escape(name)} <b>${percent(counts[quality], total)}</b></li>`).join('')}</ul>
+      `<li title="${escape(t('games.moveShare', { count: counts[quality], total }))}"><i style="background: var(--q-${quality})"></i>${escape(name)} <b>${percent(counts[quality], total)}</b></li>`).join('')}</ul>
     <p class="note stats-note">${waiting
       ? escape(t('analysis.judgedProgress', { done: number(total), total: number(total + waiting) }))
       : html(state.side === 'both' ? 'games.mistakeRate' : 'games.colorMistakeRate', { blunder: percent(withBlunder, games), mistake: percent(withMistake, games), color: titles[state.side] })}</p>`
@@ -702,16 +713,17 @@ function renderResults(node) {
       <li><i style="background: var(--result-draw)"></i>${escape(t('results.drawn'))} <b>${percent(node.draw, total)}</b></li>
       <li><i style="background: var(--result-loss)"></i>${escape(t('results.lost'))} <b>${percent(node.loss, total)}</b></li>
     </ul>`
-  const words = { win: t('results.won'), draw: t('results.drawn'), loss: t('results.lost') }
+  const words = { win: t('results.gameWon'), draw: t('results.gameDrawn'), loss: t('results.gameLost') }
   const rows = node.list.slice(0, firstGames).map(game => {
     const name = `${game.opponent}${game.opponentElo ? ` (${game.opponentElo})` : ''}`
-    const when = [game.date, game.speed].filter(Boolean).join(' · ')
+    const speed = game.speed === 'daily' && game.source !== 'chesscom' ? speedNames.correspondence : speedNames[game.speed]
+    const when = [game.date, speed].filter(Boolean).join(' · ')
     const inner = `<span class="result r-${game.outcome ?? 'none'}">${escape(words[game.outcome] ?? '–')}</span>
       <span class="opponent">${escape(t('games.versus', { name }))}</span>
       <span class="count">${escape(when)}</span>`
     return game.url ? `<li><a href="${escape(game.url)}" target="_blank" rel="noopener" title="${escape(t('games.openGame'))}">${inner}</a></li>` : `<li><div class="game">${inner}</div></li>`
   })
-  if (node.list.length > firstGames) rows.push(`<li class="empty">${escape(t('games.moreGames', { count: number(node.list.length - firstGames) }))}</li>`)
+  if (node.list.length > firstGames) rows.push(`<li class="empty">${escape(t('games.moreGames', { count: node.list.length - firstGames }))}</li>`)
   $('game-list').innerHTML = rows.join('')
 }
 
@@ -869,7 +881,7 @@ function detectPlayer() {
   }
   const fileNames = importer.files.map(file => file.name).join(', ')
   $('files-note').textContent = parsed.length
-    ? t(names.length ? 'import.detectedPlayerGames' : 'import.detectedGames', { files: fileNames ? t('import.filePrefix', { files: fileNames }) : "", count: number(parsed.length), name: names[0]?.name, played: number(names[0]?.games ?? 0) })
+    ? t(names.length ? 'import.detectedPlayerGames' : 'import.detectedGames', { files: fileNames ? t('import.filePrefix', { files: fileNames }) : "", count: parsed.length, name: names[0]?.name, played: names[0]?.games ?? 0 })
     : t('import.filesNote')
 }
 
@@ -905,7 +917,7 @@ async function runImport(partial = null) {
     const { games } = gamesOf(parsed, names, tab)
     if (!games.length) {
       throw new Error(parsed.length
-        ? t('import.noStandardGames', { count: number(parsed.length), name: names[0] })
+        ? t('import.noStandardGames', { count: parsed.length, name: names[0] })
         : t('import.noGames'))
     }
     const keep = $('keep').checked && state.session

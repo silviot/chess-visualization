@@ -112,6 +112,8 @@ npm run export -- --out site --source "Lichess broadcasts" --source-url https://
 
 It takes the same `--output` and `--source` options as `npm run view`. The data file of 5,000 positions is about 2 MB, or about 400 KB compressed. The export also writes `data/openings.json` (the opening names for Your games) and the Stockfish engine, `vendor/stockfish.js` and `vendor/stockfish.wasm` (1.8 MB).
 
+Deployment to `pgs.sh:/aperture/`, including dataset attribution and verification, is documented in [docs/deploy.md](docs/deploy.md).
+
 ## License
 
 MIT. Opening names come from [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0). The chess pieces in `viewer/pieces` are by [Colin M.L. Burnett](https://commons.wikimedia.org/wiki/User:Cburnett) ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)). The viewer uses [chess.js](https://github.com/jhlywa/chess.js) (BSD 2-Clause) and [d3-force](https://d3js.org/d3-force) (ISC). Your games uses [Stockfish.js](https://github.com/nmrugg/stockfish.js) (GPL 3.0), which runs as a separate program in a Web Worker. `npm run export` copies their licenses next to them.

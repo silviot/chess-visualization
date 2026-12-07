@@ -195,6 +195,14 @@ test('Italian messages, plurals, formats and explicit selection work', () => {
   assert.equal(it.t('count.games', { count: 1 }), '1 partita')
   assert.equal(it.t('count.games', { count: 2 }), '2 partite')
   assert.equal(it.t('quality.blunder'), 'Errore grave')
+  assert.equal(it.t('families.A'), 'Aperture di fianco')
+  assert.equal(it.t('speeds.rapid'), 'Rapid')
+  assert.equal(it.t('results.gameWon'), 'Vinta')
+  assert.equal(it.t('results.won'), 'Vinte')
+  assert.equal(it.t('games.moreGames', { count: 1 }), 'e un’altra')
+  assert.equal(it.t('games.moreGames', { count: 3 }), 'e altre 3')
+  assert.equal(it.t('games.moreNames', { names: 'A, B', count: 1 }), 'A, B e un altro')
+  assert.equal(it.t('analysis.progress', { engine: 'Stockfish', count: 1, done: 1, total: 20 }), 'Stockfish · 1 posizione su 20')
   assert.equal(it.t('import.partial', { count: 1 }), 'Importa la partita letta finora')
   assert.equal(it.t('import.partial', { count: 2 }), 'Importa le 2 partite lette finora')
   assert.equal(it.number(12345), '12.345')
@@ -208,9 +216,27 @@ test('Italian messages, plurals, formats and explicit selection work', () => {
 
 
 const newLocaleCases = [
-  { locale: 'fr', region: 'fr-CA', start: 'Position initiale', zero: '0 partie', one: '1 partie', two: '2 parties', number: '12\u202f345', month: 'décembre 2026', mate: 'Échec et mat', partial: 'Importer les 2 parties déjà lues', bestMove: 'Meilleur coup <b>&lt;img&gt;</b>' },
-  { locale: 'es', region: 'es-MX', start: 'Posición inicial', zero: '0 partidas', one: '1 partida', two: '2 partidas', number: '12.345', month: 'diciembre de 2026', mate: 'Jaque mate', partial: 'Importar las 2 partidas leídas hasta ahora', bestMove: 'Mejor jugada <b>&lt;img&gt;</b>' },
-  { locale: 'de', region: 'de-AT', start: 'Ausgangsstellung', zero: '0 Partien', one: '1 Partie', two: '2 Partien', number: '12.345', month: 'Dezember 2026', mate: 'Schachmatt', partial: 'Die bisher gelesenen 2 Partien importieren', bestMove: 'Bester Zug <b>&lt;img&gt;</b>' }
+  {
+    locale: 'fr', region: 'fr-CA', start: 'Position initiale', zero: '0 partie', one: '1 partie', two: '2 parties',
+    number: '12\u202f345', month: 'décembre 2026', mate: 'Échec et mat', partial: 'Importer les 2 parties déjà lues',
+    bestMove: 'Meilleur coup <b>&lt;img&gt;</b>', familyB: 'Débuts semi-ouverts', daily: 'Différé', gameWon: 'Gagnée',
+    onePawn: 'perd 1,5 pion', twoPawns: 'perd 2,0 pions', zeroReading: 'Lecture de mai 2026 depuis Chess.com… 0 partie sur 100',
+    moreOne: 'et une autre', noColorMistakes: 'Vos 10 premiers coups avec les Blancs sont sans imprécisions, erreurs ou gaffes.'
+  },
+  {
+    locale: 'es', region: 'es-MX', start: 'Posición inicial', zero: '0 partidas', one: '1 partida', two: '2 partidas',
+    number: '12.345', month: 'diciembre de 2026', mate: 'Jaque mate', partial: 'Importar las 2 partidas leídas hasta ahora',
+    bestMove: 'Mejor jugada <b>&lt;img&gt;</b>', familyB: 'Aperturas semiabiertas', daily: 'Diario', gameWon: 'Ganada',
+    onePawn: 'pierde 1,0 peón', twoPawns: 'pierde 1,5 peones', zeroReading: 'Leyendo mayo de 2026 de Chess.com… 0 de 100 partidas',
+    moreOne: 'y una más', noColorMistakes: 'No hay imprecisiones, errores o errores graves en tus primeras 10 jugadas con blancas.'
+  },
+  {
+    locale: 'de', region: 'de-AT', start: 'Ausgangsstellung', zero: '0 Partien', one: '1 Partie', two: '2 Partien',
+    number: '12.345', month: 'Dezember 2026', mate: 'Schachmatt', partial: 'Die bisher gelesenen 2 Partien importieren',
+    bestMove: 'Bester Zug <b>&lt;img&gt;</b>', familyB: 'Halboffene Spiele', daily: 'Täglich', gameWon: 'Gewonnen',
+    onePawn: 'verliert 1,0 Bauern', twoPawns: 'verliert 2,0 Bauern', zeroReading: 'Mai 2026 wird von Chess.com gelesen… 0 von 100 Partien',
+    moreOne: 'und eine weitere', noColorMistakes: 'Deine ersten 10 Züge mit Weiß blieben ohne Ungenauigkeiten, Fehler oder grobe Fehler.'
+  }
 ]
 for (const expected of newLocaleCases) {
   test(`${expected.locale} messages, regional detection, plural rules and formatting work`, () => {
@@ -226,9 +252,37 @@ for (const expected of newLocaleCases) {
     assert.equal(translated.t('analysis.checkmate'), expected.mate)
     assert.equal(translated.t('import.partial', { count: 2 }), expected.partial)
     assert.equal(translated.html('analysis.bestMove', { move: '<img>' }), expected.bestMove)
+    assert.equal(translated.t('families.B'), expected.familyB)
+    assert.equal(translated.t('speeds.daily'), expected.daily)
+    assert.equal(translated.t('results.gameWon'), expected.gameWon)
+    const lowPawns = expected.locale === 'fr' ? 1.5 : 1.0
+    const highPawns = expected.locale === 'es' ? 1.5 : 2.0
+    assert.equal(translated.t('analysis.losesPawns', { count: lowPawns, pawns: translated.decimal(lowPawns, 1) }), expected.onePawn)
+    assert.equal(translated.t('analysis.losesPawns', { count: highPawns, pawns: translated.decimal(highPawns, 1) }), expected.twoPawns)
+    const may = translated.date(new Date('2026-05-01T00:00:00Z'), { month: 'long', year: 'numeric', timeZone: 'UTC' })
+    assert.equal(translated.t('import.readingMonth', { when: may, count: 0, max: 100 }), expected.zeroReading)
+    assert.equal(translated.t('games.moreGames', { count: 1 }), expected.moreOne)
+    const qualities = translated.list([translated.t('quality.inaccuracies'), translated.t('quality.mistakes'), translated.t('quality.blunders')])
+    assert.equal(translated.t('games.noColorMistakes', { qualities, moves: 10, color: translated.t('games.white') }), expected.noColorMistakes)
     assert.equal(detectLocale({ languages: [expected.region, 'en'] }), expected.locale)
     assert.equal(detectLocale({ search: `?lang=${expected.locale}`, languages: ['en'] }), expected.locale)
     assert.equal(detectLocale({ search: '?lang=en', languages: [expected.region] }), 'en')
     assert.equal(detectLocale({ storage: { getItem: () => expected.locale }, languages: ['en'] }), expected.locale)
   })
 }
+
+test('reviewed summaries and single-position analysis use the correct singular', () => {
+  const expected = {
+    en: { positions: '1 position', games: '1 game', complete: '1 position analyzed · depth 16', pawn: 'loses 1.0 pawn' },
+    it: { positions: '1 posizione', games: '1 partita', complete: '1 posizione analizzata · profondità 16', pawn: 'perde 1,0 pedone' },
+    fr: { positions: '1 position', games: '1 partie', complete: '1 position analysée · profondeur 16', pawn: 'perd 1,0 pion' },
+    es: { positions: '1 posición', games: '1 partida', complete: '1 posición analizada · profundidad 16', pawn: 'pierde 1,0 peón' },
+    de: { positions: '1 Stellung', games: '1 Partie', complete: '1 Stellung analysiert · Tiefe 16', pawn: 'verliert 1,0 Bauern' }
+  }
+  for (const [locale, text] of Object.entries(expected)) {
+    const translated = createI18n(locale)
+    assert.equal(translated.t('master.summary', { positions: translated.t('count.positions', { count: 1 }), games: translated.t('count.games', { count: 1 }) }), `${text.positions} · ${text.games}`)
+    assert.equal(translated.t('analysis.complete', { count: 1, depth: 16 }), text.complete)
+    assert.equal(translated.t('analysis.losesPawns', { count: 1, pawns: translated.decimal(1, 1) }), text.pawn)
+  }
+})
